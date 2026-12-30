@@ -1,0 +1,46 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>pc cubemap</title></head><body>
+<canvas id="c" width="320" height="180" style="width:320px;height:180px"></canvas><div id="log">step0</div>
+<script src="vendor/playcanvas.min.js"></script>
+<script>
+const log = m => { document.getElementById('log').textContent = m; console.log('LOG', m); };
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('webgl2', { alpha:false, antialias:false, depth:true, stencil:false, preserveDrawingBuffer:true });
+const app = new pc.Application(canvas, { gl: ctx, antialias: false });
+const cam = new pc.Entity('cam'); cam.addComponent('camera', { clearColor: new pc.Color(0.2,0.3,0.5,1), fov: 55 });
+cam.setPosition(6,3,10); cam.lookAt(0,1,0);
+app.root.addChild(cam);
+const sun = new pc.Entity('sun'); sun.addComponent('light', { type:'directional', intensity:2.6, castShadows:false });
+sun.setPosition(20,40,15); sun.lookAt(0,0,0); app.root.addChild(sun);
+app.scene.ambientLight = new pc.Color(0.5,0.5,0.5);
+/* proper cubemap: 6 square faces, vertical gradient */
+const SZ = 128;
+const faces = [];
+for (let i = 0; i < 6; i++) {
+  const f = document.createElement('canvas'); f.width = SZ; f.height = SZ;
+  const g = f.getContext('2d');
+  for (let y = 0; y < SZ; y++) {
+    const v = 1 - y / SZ;                       // up = light, down = dark
+    const r = Math.round(90 + v*120), gg = Math.round(140 + v*40), b = Math.round(220);
+    g.fillStyle = `rgb(${r},${gg},${b})`;
+    g.fillRect(0, y, SZ, 1);
+  }
+  faces.push(f);
+}
+const tex = new pc.Texture(app.graphicsDevice, { width: SZ, height: SZ, cubemap: true, minFilter: pc.FILTER_LINEAR, magFilter: pc.FILTER_LINEAR });
+tex.setSource(faces[0], 0); tex.setSource(faces[1], 1); tex.setSource(faces[2], 2);
+tex.setSource(faces[3], 3); tex.setSource(faces[4], 4); tex.setSource(faces[5], 5);
+log('cubemap built');
+app.scene.setSkybox(tex);
+app.scene.skyboxIntensity = 0.7;
+log('skybox set');
+const asset = new pc.Asset('city','container',{url:'../../shared-assets/models/dream-city.glb'});
+app.assets.add(asset); app.assets.load(asset);
+asset.on('load', () => setTimeout(() => {
+  try {
+    const root = asset.resource.instantiateRenderEntity();
+    app.root.addChild(root);
+    app.start();
+    setTimeout(() => log('running'), 1200);
+  } catch(e) { log('ERR '+e.message); }
+}, 1200));
+</script></body></html>

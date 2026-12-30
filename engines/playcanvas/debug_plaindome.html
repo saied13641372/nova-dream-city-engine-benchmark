@@ -1,0 +1,37 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>pc plaindome</title></head><body>
+<canvas id="c" width="320" height="180" style="width:320px;height:180px"></canvas><div id="log">step0</div>
+<script src="vendor/playcanvas.min.js"></script>
+<script>
+const log = m => { document.getElementById('log').textContent = m; console.log('LOG', m); };
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('webgl2', { alpha:false, antialias:false, depth:true, stencil:false, preserveDrawingBuffer:true });
+const app = new pc.Application(canvas, { gl: ctx, antialias: false });
+const cam = new pc.Entity('cam'); cam.addComponent('camera', { clearColor: new pc.Color(0.2,0.3,0.5,1), fov: 55 });
+cam.setPosition(6,3,10); cam.lookAt(0,1,0);
+app.root.addChild(cam);
+const sun = new pc.Entity('sun'); sun.addComponent('light', { type:'directional', intensity:2.6, castShadows:false });
+sun.setPosition(20,40,15); sun.lookAt(0,0,0); app.root.addChild(sun);
+app.scene.ambientLight = new pc.Color(0.5,0.5,0.5);
+/* sky dome exactly like main.js */
+const mat = new pc.StandardMaterial();
+mat.lighting = false; mat.emissive = new pc.Color(0.45,0.62,0.86);
+mat.cull = pc.CULLFACE_FRONT; mat.depthWrite = false; mat.update();
+const mesh = pc.createSphere(app.graphicsDevice, { radius: 220, latitudeBands: 16, longitudeBands: 24 });
+const mi = new pc.MeshInstance(mesh, mat);
+mi.cull = false; mi.castShadow = false; mi.receiveShadow = false;
+log('adding skydome');
+mi.renderOrder = -10;
+mi.material.depthWrite = false;
+app.scene.layers.getLayerById(pc.LAYERID_WORLD).addMeshInstances([mi]);
+log('skydome added');
+const asset = new pc.Asset('city','container',{url:'../../shared-assets/models/dream-city.glb'});
+app.assets.add(asset); app.assets.load(asset);
+asset.on('load', () => setTimeout(() => {
+  try {
+    const root = asset.resource.instantiateRenderEntity();
+    app.root.addChild(root);
+    app.start();
+    setTimeout(() => log('running'), 1200);
+  } catch(e) { log('ERR '+e.message); }
+}, 1200));
+</script></body></html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>pc model test</title></head><body>
+<canvas id="c" style="width:480px;height:270px"></canvas><div id="log">step0</div>
+<script src="vendor/playcanvas.min.js"></script>
+<script>
+const log = m => { document.getElementById('log').textContent = m; console.log('LOG', m); };
+const app = new pc.Application(document.getElementById('c'), {antialias:true});
+log('app');
+const sun = new pc.Entity('sun'); sun.addComponent('light',{type:'directional',intensity:2.6,castShadows:false});
+sun.setPosition(20,40,15); sun.lookAt(0,0,0); app.root.addChild(sun);
+const cam = new pc.Entity('cam'); cam.addComponent('camera',{fov:55}); cam.setPosition(38,18,46); cam.lookAt(0,3,2);
+app.root.addChild(cam);
+const asset = new pc.Asset('city','container',{url:'../../shared-assets/models/dream-city.glb'});
+app.assets.add(asset); app.assets.load(asset);
+asset.on('load', () => setTimeout(() => { try {
+  log('instantiating model entity');
+  const root = asset.resource.instantiateModelEntity();
+  app.root.addChild(root);
+  log('layers: ' + app.scene.layers.layerList.map(l=>l.name+':'+l.meshInstances.length+':cam'+l.cameras.length).join(','));
+  app.start();
+  log('running');
+} catch(e){ log('ERR '+e.message); } }, 1200));
+asset.on('error', e => log('asset error'));
+</script></body></html>

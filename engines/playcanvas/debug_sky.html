@@ -1,0 +1,28 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>pc sky test</title></head><body>
+<canvas id="c"></canvas><div id="log">step0</div>
+<script src="vendor/playcanvas.min.js"></script>
+<script>
+const log = m => { document.getElementById('log').textContent = m; console.log('LOG', m); };
+try {
+  log('step1 app');
+  const app = new pc.Application(document.getElementById('c'), {antialias:true});
+  log('step2 sky');
+  const grad = document.createElement('canvas'); grad.width=8; grad.height=256;
+  const g = grad.getContext('2d');
+  for (let y=0;y<256;y++){ const v=1-y/255; const c=Math.round(255*v); g.fillStyle=`rgb(${c},100,180)`; g.fillRect(0,y,8,1); }
+  const tex = new pc.Texture(app.graphicsDevice, {width:8,height:256});
+  tex.setSource(grad);
+  log('step3 mat');
+  const mat = new pc.StandardMaterial();
+  mat.lighting = false; mat.emissiveMap = tex; mat.emissive = pc.Color.WHITE;
+  mat.cull = pc.CULLFACE_FRONT; mat.depthWrite = false; mat.update();
+  log('step4 mesh');
+  const mesh = pc.createSphere(app.graphicsDevice, {radius:220, latitudeBands:16, longitudeBands:24});
+  const mi = new pc.MeshInstance(mesh, mat);
+  log('step5 layer');
+  app.scene.layers.getLayerById(pc.LAYERID_SKYBOX).addMeshInstances([mi]);
+  log('step6 start');
+  app.start();
+  log('step7 running');
+} catch(e) { log('ERR '+e.message); }
+</script></body></html>

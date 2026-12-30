@@ -1,0 +1,40 @@
+{
+  "glb_bytes": 912772,
+  "unique_geometries": 55,
+  "unique_triangles": 26968,
+  "textures": {
+    "grass.png": [
+      512,
+      512
+    ],
+    "road.png": [
+      512,
+      512
+    ],
+    "dirt.png": [
+      256,
+      256
+    ],
+    "facade.png": [
+      512,
+      512
+    ],
+    "roof.png": [
+      256,
+      256
+    ],
+    "bark.png": [
+      128,
+      128
+    ],
+    "foliage.png": [
+      256,
+      256
+    ],
+    "paint.png": [
+      64,
+      64
+    ]
+  },
+  "scene_nodes": 55
+}

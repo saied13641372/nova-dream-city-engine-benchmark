@@ -1,0 +1,13 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>pc glb test</title></head><body>
+<canvas id="c"></canvas><div id="log">step0</div>
+<script src="vendor/playcanvas.min.js"></script>
+<script>
+const log = m => { document.getElementById('log').textContent = m; console.log('LOG', m); };
+const app = new pc.Application(document.getElementById('c'), {antialias:true});
+log('app started');
+const asset = new pc.Asset('city','container',{url:'../../shared-assets/models/dream-city.glb'});
+app.assets.add(asset); app.assets.load(asset);
+asset.on('load', () => { log('glb loaded, resource=' + asset.resource.constructor.name); });
+asset.on('error', e => log('asset error ' + e));
+setTimeout(() => { try { log('instantiating...'); const r = asset.resource.instantiateRenderEntity(); log('instantiated, children=' + r.children.length); app.root.addChild(r); app.start(); log('running'); } catch(e){ log('ERR '+e.message); } }, 1500);
+</script></body></html>

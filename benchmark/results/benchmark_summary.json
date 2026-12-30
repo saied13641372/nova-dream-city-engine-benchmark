@@ -1,0 +1,255 @@
+{
+  "environment": {
+    "webgl2": true,
+    "webgpu": true,
+    "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/143.0.7499.4 Safari/537.36",
+    "heap_api": true
+  },
+  "runs": {
+    "babylon": {
+      "realistic": {
+        "reps": 3,
+        "ready_reps": 3,
+        "cold_ms": {
+          "median": 663,
+          "all": [
+            806,
+            663,
+            594
+          ]
+        },
+        "warm_ms": {
+          "median": 1133,
+          "all": [
+            2136,
+            1057,
+            1133
+          ]
+        },
+        "avg_fps": {
+          "median": 2.600780234070221,
+          "all": [
+            2.572520580164583,
+            2.600780234070221,
+            2.632865686237758
+          ]
+        },
+        "median_frame_ms": {
+          "median": 56.19999999925494
+        },
+        "p95_frame_ms": {
+          "median": 1046
+        },
+        "long_frames_gt50ms": {
+          "median": 12
+        },
+        "draw_calls": {
+          "median": 2217
+        },
+        "triangles": {
+          "median": 42268
+        },
+        "active_meshes": {
+          "median": 53
+        },
+        "js_heap_mb": {
+          "median": 42.6
+        },
+        "transferred_bytes": {
+          "median": 0
+        },
+        "js_bytes": {
+          "median": 9722374
+        },
+        "glb_bytes": {
+          "median": 912772
+        },
+        "console_errors": [],
+        "failed_requests": []
+      },
+      "mobile": {
+        "reps": 3,
+        "ready_reps": 3,
+        "cold_ms": {
+          "median": 606,
+          "all": [
+            606,
+            578,
+            616
+          ]
+        },
+        "warm_ms": {
+          "median": 1132,
+          "all": [
+            1145,
+            1052,
+            1132
+          ]
+        },
+        "avg_fps": {
+          "median": 3.1288358323907413,
+          "all": [
+            3.1288358323907413,
+            2.67799074180369,
+            3.1682589198672764
+          ]
+        },
+        "median_frame_ms": {
+          "median": 311.29999999981374
+        },
+        "p95_frame_ms": {
+          "median": 1001.2999999998137
+        },
+        "long_frames_gt50ms": {
+          "median": 17
+        },
+        "draw_calls": {
+          "median": 2673
+        },
+        "triangles": {
+          "median": 42268
+        },
+        "active_meshes": {
+          "median": 53
+        },
+        "js_heap_mb": {
+          "median": 54.2
+        },
+        "transferred_bytes": {
+          "median": 0
+        },
+        "js_bytes": {
+          "median": 9722374
+        },
+        "glb_bytes": {
+          "median": 912772
+        },
+        "console_errors": [],
+        "failed_requests": []
+      }
+    },
+    "playcanvas": {
+      "realistic": {
+        "reps": 3,
+        "ready_reps": 3,
+        "cold_ms": {
+          "median": 302,
+          "all": [
+            380,
+            295,
+            302
+          ]
+        },
+        "warm_ms": {
+          "median": 1092,
+          "all": [
+            1465,
+            1021,
+            1092
+          ]
+        },
+        "avg_fps": {
+          "median": 3.3131013278906853,
+          "all": [
+            3.2259665492081737,
+            3.3377424499030353,
+            3.3131013278906853
+          ]
+        },
+        "median_frame_ms": {
+          "median": 65.79999999981374
+        },
+        "p95_frame_ms": {
+          "median": 979.8999999994412
+        },
+        "long_frames_gt50ms": {
+          "median": 14
+        },
+        "draw_calls": {
+          "median": 100
+        },
+        "triangles": {
+          "median": 26968
+        },
+        "active_meshes": {
+          "median": 55
+        },
+        "js_heap_mb": {
+          "median": 26.3
+        },
+        "transferred_bytes": {
+          "median": 0
+        },
+        "js_bytes": {
+          "median": 2913647
+        },
+        "glb_bytes": {
+          "median": 912772
+        },
+        "console_errors": [],
+        "failed_requests": []
+      },
+      "mobile": {
+        "reps": 3,
+        "ready_reps": 3,
+        "cold_ms": {
+          "median": 397,
+          "all": [
+            311,
+            409,
+            397
+          ]
+        },
+        "warm_ms": {
+          "median": 2096,
+          "all": [
+            993,
+            2096,
+            2219
+          ]
+        },
+        "avg_fps": {
+          "median": 3.326637409317064,
+          "all": [
+            3.2828697332035475,
+            3.351331223235896,
+            3.326637409317064
+          ]
+        },
+        "median_frame_ms": {
+          "median": 102.09999999962747
+        },
+        "p95_frame_ms": {
+          "median": 976.2000000001863
+        },
+        "long_frames_gt50ms": {
+          "median": 15
+        },
+        "draw_calls": {
+          "median": 100
+        },
+        "triangles": {
+          "median": 26968
+        },
+        "active_meshes": {
+          "median": 55
+        },
+        "js_heap_mb": {
+          "median": 29.8
+        },
+        "transferred_bytes": {
+          "median": 0
+        },
+        "js_bytes": {
+          "median": 2913647
+        },
+        "glb_bytes": {
+          "median": 912772
+        },
+        "console_errors": [],
+        "failed_requests": []
+      }
+    }
+  },
+  "software_renderer_warning": "All measurements come from headless Chromium on SwiftShader (software rasterizer). They are real measurements of THIS environment, not of any physical device. Redmi A1 (or any handheld): NOT TESTED."
+}

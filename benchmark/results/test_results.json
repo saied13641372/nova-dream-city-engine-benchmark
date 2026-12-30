@@ -1,0 +1,32 @@
+[
+  {
+    "engine": "babylon",
+    "ready": true,
+    "triangles_loaded": true,
+    "triangles": 42268,
+    "rendering_loop_alive": true,
+    "frame_samples": [
+      3,
+      16
+    ],
+    "fps_counter_text": "FPS 8.3 | frame 16.7ms | tris 42,268 | realistic",
+    "profile_switch_ok": true,
+    "page_errors": [],
+    "pass": true
+  },
+  {
+    "engine": "playcanvas",
+    "ready": true,
+    "triangles_loaded": true,
+    "triangles": 26968,
+    "rendering_loop_alive": true,
+    "frame_samples": [
+      3,
+      19
+    ],
+    "fps_counter_text": "FPS 10.9 | frame 16.7ms | tris 26,968 | realistic",
+    "profile_switch_ok": true,
+    "page_errors": [],
+    "pass": true
+  }
+]

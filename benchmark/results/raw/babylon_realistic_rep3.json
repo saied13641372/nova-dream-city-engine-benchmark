@@ -1,0 +1,31 @@
+{
+  "rep": 3,
+  "coldMs": 594,
+  "warmMs": 1133,
+  "ready": true,
+  "readyErr": null,
+  "metrics": {
+    "engine": "Babylon.js 9.33.0",
+    "profile": "realistic",
+    "stats": {
+      "avg_fps": 2.632865686237758,
+      "median_ms": 73,
+      "p95_ms": 1180,
+      "long_frames_gt50ms": 11
+    },
+    "loadMs": 89,
+    "triangles": 42268,
+    "activeMeshes": 53,
+    "drawCalls": 2217,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "jsHeapMB": 42.6
+  },
+  "assets": {
+    "resourceEntries": 5,
+    "transferredBytes": 0,
+    "jsBytes": 9722374,
+    "glbBytes": 912772
+  },
+  "consoleErrors": [],
+  "failedRequests": []
+}

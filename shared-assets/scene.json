@@ -1,0 +1,138 @@
+{
+  "meta": {
+    "name": "NOVA DREAM CITY \u2014 shared benchmark scene",
+    "version": "1.0.0",
+    "generator": "scripts/build_assets.py",
+    "glb": "../shared-assets/models/dream-city.glb",
+    "requirement": "ALL engines must use this file for lighting, cameras, profiles and vehicle behaviour."
+  },
+  "sun": {
+    "direction": [
+      -0.533,
+      -0.7752,
+      -0.3392
+    ],
+    "sun_position": [
+      0.533,
+      0.7752,
+      0.3392
+    ],
+    "intensity": 2.6,
+    "color": [
+      1.0,
+      0.95,
+      0.86
+    ]
+  },
+  "ambient": {
+    "hemisphere": {
+      "sky": [
+        0.55,
+        0.65,
+        0.8
+      ],
+      "ground": [
+        0.42,
+        0.4,
+        0.33
+      ],
+      "intensity": 0.75
+    }
+  },
+  "sky": {
+    "top": [
+      0.3,
+      0.52,
+      0.85
+    ],
+    "horizon": [
+      0.86,
+      0.9,
+      0.94
+    ],
+    "ground": [
+      0.35,
+      0.34,
+      0.31
+    ],
+    "model": "gradient_dome"
+  },
+  "cameras": {
+    "orbit_initial": {
+      "position": [
+        38,
+        18,
+        46
+      ],
+      "target": [
+        0,
+        3,
+        2
+      ],
+      "fov_deg": 55,
+      "min_radius": 4,
+      "max_radius": 90
+    },
+    "walk_initial": {
+      "position": [
+        28,
+        1.7,
+        12
+      ],
+      "yaw_deg": -135,
+      "pitch_deg": 0,
+      "eye_height": 1.7,
+      "speed": 5.0
+    }
+  },
+  "vehicle": {
+    "start_position": [
+      10,
+      0,
+      2
+    ],
+    "axis": "x",
+    "speed_ms": 6.0,
+    "bounds_x": [
+      -45,
+      45
+    ],
+    "wheel_spin_axis": "z"
+  },
+  "interactables": {
+    "buildings": [
+      "building_1_walls",
+      "building_2_walls",
+      "building_3_walls"
+    ],
+    "vehicle": [
+      "vehicle_body",
+      "vehicle_wheel_0",
+      "vehicle_wheel_1",
+      "vehicle_wheel_2",
+      "vehicle_wheel_3"
+    ],
+    "select_hint": "Any node whose name contains 'building_' or 'vehicle_' is selectable."
+  },
+  "profiles": {
+    "realistic": {
+      "shadow_map_size": 2048,
+      "pixel_ratio": "device",
+      "antialias": true,
+      "tone_mapping": "ACES",
+      "bloom": true,
+      "environment": "hemisphere+sun",
+      "texture_filter": "trilinear"
+    },
+    "mobile": {
+      "shadow_map_size": 1024,
+      "pixel_ratio": "min(devicePixelRatio, 1.5)",
+      "antialias": true,
+      "tone_mapping": "neutral",
+      "bloom": false,
+      "environment": "hemisphere+sun",
+      "texture_filter": "trilinear",
+      "notes": "single directional shadow, no post-processing, capped pixel ratio, static camera background not rendered when idle"
+    }
+  }
+}

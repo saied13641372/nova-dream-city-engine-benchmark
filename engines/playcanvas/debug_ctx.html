@@ -1,0 +1,13 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>pc ctx</title></head><body>
+<canvas id="c" width="320" height="180"></canvas><div id="log">step0</div>
+<script src="vendor/playcanvas.min.js"></script>
+<script>
+const log = m => { document.getElementById('log').textContent = m; console.log('LOG', m); };
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: true, stencil: false, preserveDrawingBuffer: true });
+const app = new pc.Application(canvas, { gl: ctx, antialias: true });
+const cam = new pc.Entity('cam'); cam.addComponent('camera', { clearColor: new pc.Color(1, 0.6, 0.1, 1) });
+app.root.addChild(cam);
+app.start();
+log('running');
+</script></body></html>

@@ -1,0 +1,16 @@
+{
+  "name": "nova-dream-city-engine-benchmark",
+  "description": "Wonderland Engine import project for the RUN-28 engine benchmark. Scene geometry comes from the shared GLB; lighting/camera/vehicle parameters come from shared-assets/scene.json.",
+  "engineVersion": "1.6.1",
+  "version": "1.0.0",
+  "license": "Proprietary (Wonderland Engine royalty license: free up to 120,000 USD annual revenue, 10% royalty above). See docs/PHASE1_TECHNICAL_RESEARCH.md.",
+  "import": {
+    "glb": "../../shared-assets/models/dream-city.glb",
+    "sceneParameters": "../../shared-assets/scene.json",
+    "instructions": "Open this folder in Wonderland Editor (desktop app), create a new project in this directory, then: (1) Import shared-assets/models/dream-city.glb into assets/, (2) add the GLB scene as a child of the root object, (3) add a Directional Light matching scene.json sun.direction/intensity/color with shadows enabled, (4) set ambient light to scene.json ambient.hemisphere, (5) add components from js/ to the vehicle and camera objects, (6) enable WebGL2 export. See README.md for the full step list."
+  },
+  "components": [
+    "js/city-vehicle.js"
+  ],
+  "note": "This file is a prepared IMPORT specification. Wonderland Editor requires a desktop GUI application, which cannot be operated in the headless benchmark environment. No Wonderland scene was built, rendered or measured here."
+}

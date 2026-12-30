@@ -1,0 +1,31 @@
+{
+  "rep": 1,
+  "coldMs": 311,
+  "warmMs": 993,
+  "ready": true,
+  "readyErr": null,
+  "metrics": {
+    "engine": "PlayCanvas 2.24.3",
+    "profile": "mobile",
+    "stats": {
+      "avg_fps": 3.2828697332035475,
+      "median_ms": 102.09999999962747,
+      "p95_ms": 976.2000000001863,
+      "long_frames_gt50ms": 15
+    },
+    "loadMs": 8,
+    "triangles": 26968,
+    "activeMeshes": 55,
+    "drawCalls": 100,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "jsHeapMB": 29.8
+  },
+  "assets": {
+    "resourceEntries": 4,
+    "transferredBytes": 0,
+    "jsBytes": 2913647,
+    "glbBytes": 912772
+  },
+  "consoleErrors": [],
+  "failedRequests": []
+}

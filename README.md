@@ -1,0 +1,87 @@
+# NOVA DREAM CITY — Independent Realistic 3D Engine Benchmark (RUN-28)
+
+A professional, fully isolated technical benchmark comparing three web 3D engines on
+**exactly the same realistic scene**:
+
+| Engine | Version | Status in this benchmark |
+|---|---|---|
+| [Babylon.js](https://www.babylonjs.com/) | 9.33.0 | Implemented, rendered, measured |
+| [PlayCanvas Engine](https://playcanvas.com/products/engine) | 2.24.3 | Implemented, rendered, measured |
+| [Wonderland Engine](https://wonderlandengine.com/) | 1.6.1 | Prepared import project — **not executed** (desktop editor required; documented honestly) |
+
+**This repository is fully independent.** The existing repositories
+`saied13641372/nova-dream-city` and `saied13641372/Korosnova-1` were not touched.
+
+## The shared scene (one asset package, all engines)
+
+`shared-assets/` contains ONE procedural asset package (all original, CC0):
+
+- Realistic terrain (140 m, hills, natural surface variation)
+- Grass vegetation + dirt paths, asphalt road with markings
+- Three detailed residential buildings (facades with windows, roofs, doors)
+- One vehicle (body + 4 correctly-oriented wheels, metallic paint PBR)
+- 14 trees + 8 bushes, PBR bark/foliage
+- `scene.json` — single source of truth: sun direction/intensity/color, hemisphere
+  ambient, sky colors, camera positions (orbit + walk), vehicle behaviour, profiles
+
+Every engine loads the **same GLB** (`models/dream-city.glb`, 912,772 bytes,
+26,968 unique triangles, 55 nodes) and the **same scene.json**. Asset sources and
+licenses: `shared-assets/ASSET_LICENSES.md`.
+
+## Run it
+
+```bash
+scripts/serve.sh            # serves at http://127.0.0.1:8931
+# Babylon:    http://127.0.0.1:8931/engines/babylon/index.html
+# PlayCanvas: http://127.0.0.1:8931/engines/playcanvas/index.html
+```
+
+No build step, no npm install for the apps, no CDN at runtime — engines are vendored
+locally (`engines/*/vendor/`, licenses included).
+
+## Interactive features (both implementations)
+
+Orbit camera (mouse + touch, pinch zoom) · Walk mode (WASD + touch drag + on-screen
+buttons) · Building/vehicle selection (click/tap) · Moving vehicle with spinning wheels ·
+Real-time directional shadows · FPS counter · Graphics quality panel ·
+**Realistic / Mobile profile switch**.
+
+## Benchmark (reproducible)
+
+```bash
+scripts/serve.sh &                       # 1. serve
+node scripts/run_tests.js                # 2. automated interaction tests
+NODE_PATH=<global node modules> node scripts/run_benchmark.js   # 3. 12 measured runs
+python3 scripts/build_assets.py          # (optional) regenerate the shared assets
+```
+
+- Results: `benchmark/results/benchmark_summary.json` + per-run raw files.
+- Screenshots from running scenes: `benchmark/screenshots/`.
+- Environment disclosure and honesty rules: `docs/PHASE5_BENCHMARK_RESULTS.md`.
+
+## Key documents
+
+| Document | Content |
+|---|---|
+| `ENGINE_COMPARISON_REPORT.md` | Final report — **NO FINAL WINNER** (insufficient evidence; read the reasons) |
+| `docs/PHASE1_TECHNICAL_RESEARCH.md` | Versions, licenses, WebGL2/WebGPU, editor requirements |
+| `docs/PHASE4_GRAPHICS_PROFILES.md` | Realistic vs Mobile profile definitions |
+| `docs/PHASE5_BENCHMARK_RESULTS.md` | All measured numbers with environment disclosure |
+| `docs/PHASE6_COMPATIBILITY.md` | What was tested vs NOT TESTED (Redmi A1 = NOT TESTED) |
+| `docs/PHASE7_VISUAL_COMPARISON.md` | Screenshot-based visual review |
+| `docs/PHASE3_WONDERLAND_LIMITATION.md` | Why Wonderland was not executed (no fabrication) |
+| `engines/wonderland/README.md` | Import project + exact manual steps |
+
+## Honesty rules honoured in this benchmark
+
+- No fabricated measurements — every number traces to a result file.
+- Software rasterizer (SwiftShader) environment is disclosed everywhere.
+- Physical device (incl. Redmi A1): **NOT TESTED** — marked as such, not claimed.
+- Wonderland: prepared but not executed, without any pretense.
+- No APK/AAB build, no Expo EAS build, no deployment, no paid services, no secrets.
+
+## License
+
+Benchmark code and generated assets: MIT + CC0 (see `LICENSE`).
+Vendored engines keep their own licenses (`engines/*/vendor/LICENSE`):
+Babylon.js — Apache-2.0; PlayCanvas — MIT. Wonderland Engine — proprietary (see docs).

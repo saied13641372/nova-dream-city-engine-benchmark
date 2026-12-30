@@ -1,0 +1,22 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>pc layers</title></head><body>
+<canvas id="c" width="320" height="180"></canvas><div id="log">step0</div>
+<script src="vendor/playcanvas.min.js"></script>
+<script>
+const log = m => { document.getElementById('log').textContent = m; console.log('LOG', m); };
+const app = new pc.Application(document.getElementById('c'), {antialias:true});
+const names = () => app.scene.layers.layerList.map(l=>l.name).join(',');
+log('before-glb: ' + names());
+const asset = new pc.Asset('city','container',{url:'../../shared-assets/models/dream-city.glb'});
+app.assets.add(asset); app.assets.load(asset);
+asset.on('load', () => {
+  log('after-load: ' + names());
+  const r = asset.resource.instantiateRenderEntity();
+  log('after-instantiate: ' + names());
+  app.root.addChild(r);
+  log('after-addchild: ' + names());
+  app.scene.layers.layerList.forEach(l => {
+    if (l.name === 'World') log('  World[' + l.id + '] meshes=' + l.meshInstances.length + ' cams=' + l.cameras.length);
+  });
+  log('done');
+});
+</script></body></html>
