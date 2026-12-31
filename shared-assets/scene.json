@@ -1,10 +1,11 @@
 {
   "meta": {
-    "name": "NOVA DREAM CITY \u2014 shared benchmark scene",
-    "version": "1.0.0",
+    "name": "NOVA DREAM CITY — shared benchmark scene",
+    "version": "1.1.0 (RUN-31)",
     "generator": "scripts/build_assets.py",
     "glb": "../shared-assets/models/dream-city.glb",
-    "requirement": "ALL engines must use this file for lighting, cameras, profiles and vehicle behaviour."
+    "requirement": "ALL engines must use this file for lighting, cameras, profiles and vehicle behaviour.",
+    "v1.1.0_note": "RUN-31 adds Low/Balanced/High profiles and adaptive-system parameters. The GLB is UNCHANGED (912,772 bytes) so RUN-28 comparability and provenance are preserved."
   },
   "sun": {
     "direction": [
@@ -97,7 +98,13 @@
       -45,
       45
     ],
-    "wheel_spin_axis": "z"
+    "wheel_spin_axis": "z",
+    "drive": {
+      "note": "RUN-31 prototype drive control: the car stays on the road (X axis); drag up/down = throttle, drag left/right = steer within bounds. Equivalent placeholder interaction in every engine.",
+      "max_speed_ms": 8.0,
+      "accel_ms2": 4.0,
+      "brake_ms2": 8.0
+    }
   },
   "interactables": {
     "buildings": [
@@ -133,6 +140,68 @@
       "environment": "hemisphere+sun",
       "texture_filter": "trilinear",
       "notes": "single directional shadow, no post-processing, capped pixel ratio, static camera background not rendered when idle"
+    },
+    "low": {
+      "label": "Low / Weak Device",
+      "reference": "Xiaomi Redmi A1 (Android Go, 2 GB RAM, Helio A22, PowerVR GE8320) — TARGET, never claimed achieved",
+      "shadow_map_size": 512,
+      "shadows": "single caster; DISABLED entirely if p95 frame budget is exceeded",
+      "pixel_ratio": 1.0,
+      "antialias": false,
+      "tone_mapping": "neutral",
+      "bloom": false,
+      "lod": "proxies beyond 35 units",
+      "texture_anisotropy": 1,
+      "p95_frame_budget_ms": 50,
+      "fps_target": 30,
+      "fps_target_status": "TARGET ONLY — NOT MEASURED ON DEVICE"
+    },
+    "balanced": {
+      "label": "Balanced",
+      "shadow_map_size": 1024,
+      "shadows": "single caster PCF",
+      "pixel_ratio": "min(devicePixelRatio, 1.5)",
+      "antialias": false,
+      "tone_mapping": "ACES-lite (linear in headless environment)",
+      "bloom": false,
+      "lod": "proxies beyond 55 units",
+      "texture_anisotropy": 4,
+      "p95_frame_budget_ms": 33,
+      "fps_target": 45
+    },
+    "high": {
+      "label": "High / Powerful Device",
+      "shadow_map_size": 2048,
+      "shadows": "filtered PCF, all discrete casters",
+      "pixel_ratio": "device",
+      "antialias": true,
+      "tone_mapping": "ACES",
+      "bloom": true,
+      "lod": "full meshes always",
+      "texture_anisotropy": 8,
+      "p95_frame_budget_ms": 20,
+      "fps_target": 60,
+      "activation_rule": "manual selection or capability probe on first load only; never silently forced"
+    }
+  },
+  "adaptive": {
+    "source": "docs/ADAPTIVE_GRAPHICS_SPEC.md (RUN-30) — prototype implementation, not production",
+    "auto_mode": "opt-in via the Auto button; manual selection otherwise",
+    "sample_window_s": 4.0,
+    "drop_after_consecutive_bad_windows": 3,
+    "raise_after_consecutive_good_windows": 4,
+    "no_switch_before_s": 6.0,
+    "max_one_level_per_switch": true,
+    "switch_is_visible": "HUD banner always announces a profile switch with the trigger reason",
+    "temperature": "NO device-temperature API is read; only frame-time/performance signals are used",
+    "hysteresis_note": "asymmetric windows (3 bad vs 4 good) prevent rapid oscillation"
+  },
+  "lod_prototype": {
+    "note": "RUN-31 prototype LOD: runtime-generated low-poly proxies (cone foliage, cylinder trunk, low-segment sphere bush) substituted for full vegetation meshes beyond the profile distance. This is a distance-detail prototype, NOT a production LOD chain or HLOD system.",
+    "proxies": {
+      "tree_foliage": "cone, 6 radial segments",
+      "tree_trunk": "cylinder, 6 radial segments, height 1.2",
+      "bush": "sphere, 4x3 segments"
     }
   }
 }
