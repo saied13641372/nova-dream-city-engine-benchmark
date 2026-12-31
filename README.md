@@ -1,4 +1,4 @@
-# NOVA DREAM CITY — Independent Realistic 3D Engine Benchmark (RUN-28 / RUN-30)
+# NOVA DREAM CITY — Independent Realistic 3D Engine Benchmark (RUN-28 / RUN-30 / RUN-31)
 
 A professional, fully isolated technical benchmark comparing three web 3D engines on
 **exactly the same realistic scene**:
@@ -73,6 +73,12 @@ python3 scripts/build_assets.py          # (optional) regenerate the shared asse
 | `docs/ADAPTIVE_GRAPHICS_SPEC.md` | **RUN-30** — Low/Balanced/High profiles, LOD/HLOD, streaming, memory budgets, Redmi A1 targets (planning; 30 FPS Low target = not yet achieved) |
 | `RUN30_REPORT_2026-12-31_GITHUB_ACCESS_RECOVERY_AND_ADAPTIVE_GRAPHICS.md` | **RUN-30** — access audit, push recovery, doc additions |
 | `engines/wonderland/README.md` | Import project + exact manual steps |
+| `docs/RUN31_BASELINE_AUDIT.md` | **RUN-31** — baseline audit: verified RUN-30 commits, v1.7 §52/53 gap classification |
+| `docs/ENGINE_COMPARISON_REPORT_RUN31.md` | **RUN-31** — 7-scenario, 3-profile comparison (NO FINAL WINNER; headless class labeled) |
+| `docs/ENGINE_TEST_MATRIX_RUN31.md` | **RUN-31** — scenario/capability matrices with measured medians |
+| `docs/ENGINE_DECISION_BRIEF_RUN31.md` | **RUN-31** — recommendation brief (user decides; no selection made) |
+| `docs/DEVICE_TEST_PACKAGE_RUN31.md` | **RUN-31** — Redmi A1 test package (NOT TESTED ON DEVICE) |
+| `RUN31_REPORT_2026-12-31.md` | **RUN-31** — delivery report + four-state checklist |
 
 ## Honesty rules honoured in this benchmark
 

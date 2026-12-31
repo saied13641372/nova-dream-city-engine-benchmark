@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.2.0 — 2026-12-31 (RUN-31)
+
+### Added
+- Shared scene spec v1.1.0 (`shared-assets/scene.json`): Low/Balanced/High profiles with
+  numeric p95 budgets, adaptive-system parameters (hysteresis), prototype LOD proxy spec,
+  drive-mode vehicle spec. GLB unchanged.
+- RUN-31 benchmark pages for both executable engines (`engines/babylon/run31.*`,
+  `engines/playcanvas/run31.*`): three profiles, in-scene diagnostics panel, prototype LOD
+  (36 vegetation proxies), adaptive auto mode with 3-bad/4-good-window hysteresis and HUD
+  switch banners, drive-mode vehicle, input-latency probe.
+- Reproducible harness `scripts/run_benchmark_run31.js`: 7 scenarios (startup, readiness,
+  camera movement, tap-select, sustained rendering, memory sampling, recovery), 3 reps x
+  3 profiles per engine + adaptive demo; genuine screenshots in `benchmark/screenshots/run31/`.
+- Docs: `RUN31_BASELINE_AUDIT.md`, `ENGINE_COMPARISON_REPORT_RUN31.md`,
+  `ENGINE_TEST_MATRIX_RUN31.md`, `ENGINE_DECISION_BRIEF_RUN31.md`,
+  `DEVICE_TEST_PACKAGE_RUN31.md`, `RUN31_REPORT_2026-12-31.md`.
+
+### Fixed
+- PlayCanvas selection: the engine-only 2.24.3 build has no `camera.pick()` (RUN-28 had
+  silently swallowed this). RUN-31 adds a verified screen-space nearest-center hit test;
+  tap-select now passes 9/9 on both engines.
+
+### Notes
+- All new measurements are HEADLESS-SIMULATED (SwiftShader) and labeled as such.
+- Wonderland remains NOT TESTED (desktop editor required; not bypassed). Redmi A1 remains
+  NOT TESTED. Low-profile 30 FPS target remains a target only. NO FINAL WINNER — the engine
+  decision belongs to the user.
+
+
 ## 1.1.0 — 2026-12-31 (RUN-30)
 
 ### Added
