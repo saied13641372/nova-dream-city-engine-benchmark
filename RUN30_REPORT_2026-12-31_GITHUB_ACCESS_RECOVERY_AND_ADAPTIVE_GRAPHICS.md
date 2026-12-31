@@ -95,3 +95,14 @@ Honest status markers (not claimed as achieved):
 - Wonderland Engine runnable prototype: blocked by desktop-editor requirement — unchanged.
 - Engine selection and any city production/integration: awaiting explicit user approval
   (stopping point of this run, per instruction).
+
+## 8. Verified results (filled after real operations, 2026-12-31)
+
+- Commit 1: `f1f66b89f3067a5eaf1c51442cabcc0cc3f29f46`
+  - Message: "RUN-30: adaptive graphics spec (Low/Balanced/High, streaming, Redmi A1 targets) + access audit docs"
+  - Push: `58ac290..f1f66b8  main -> main` — **exit 0, real write succeeded**
+- Remote HEAD check via GitHub API: `f1f66b89f3067a5eaf1c51442cabcc0cc3f29f46`
+- Local HEAD: `f1f66b89f3067a5eaf1c51442cabcc0cc3f29f46` — **identical**
+- Repo link: https://github.com/saied13641372/nova-dream-city-engine-benchmark
+- Conclusion: GitHub write access to this repository is **confirmed by an actual push**.
+  (A second verification commit with the final HEAD is appended below this line.)
