@@ -176,3 +176,20 @@ number would be fabrication.
 *All numbers in this report trace to `benchmark/results/benchmark_summary.json` and the
 per-run files in `benchmark/results/raw/`. Nothing was estimated or invented; every gap
 is labelled NOT TESTED.*
+
+---
+
+## Addendum — RUN-30 (2026-12-31): no winner, no changed conditions
+
+- All three engines remain candidates. **No final winner is declared** — the weighted
+  evaluation above is unchanged and remains based on automated-browser and
+  headless/simulated evidence only; physical Android testing (Redmi A1) has not occurred.
+- The new adaptive graphics direction from specification v1.7 (Low/Balanced/High, LOD/HLOD,
+  region streaming, memory budgets, controlled quality reduction) is documented in
+  `docs/ADAPTIVE_GRAPHICS_SPEC.md` as a shared plan that will apply equally to all three
+  engines. Comparison conditions, assets and test conditions were NOT changed for any engine.
+- Wonderland Engine access limitation (desktop editor required) remains documented in
+  `docs/PHASE3_WONDERLAND_LIMITATION.md`; it was not bypassed and no simulated editor run
+  was fabricated.
+- Evidence classes are labeled on every result: AUTOMATED-BROWSER / HEADLESS-SIMULATED /
+  PHYSICAL-DEVICE (not performed).

@@ -30,3 +30,15 @@ driven by the same `shared-assets/scene.json` spec, so the comparison is like-fo
 | Background rendering | Camera-only single directional shadow; no extra lights in the mobile profile |
 
 Measured results for both profiles are in `docs/PHASE5_BENCHMARK_RESULTS.md`.
+
+---
+
+## RUN-30 note (2026-12-31) — no changes to comparison conditions
+
+The two profiles above (REALISTIC / MOBILE) remain exactly as implemented and measured in
+RUN-28, so engine comparison conditions are unchanged. The NEW adaptive graphics direction
+from specification v1.7 (Low / Balanced / High, LOD/HLOD, streaming, memory budgets,
+controlled quality reduction, Redmi A1 targets) is specified separately in
+[`ADAPTIVE_GRAPHICS_SPEC.md`](ADAPTIVE_GRAPHICS_SPEC.md) as planning for the next prototype
+generation. Nothing there is implemented or measured yet; the Low-profile 30 FPS target is
+a target only and has not been verified on any physical device.
