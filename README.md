@@ -39,6 +39,21 @@ scripts/serve.sh            # serves at http://127.0.0.1:8931
 No build step, no npm install for the apps, no CDN at runtime — engines are vendored
 locally (`engines/*/vendor/`, licenses included).
 
+### Phone-only testing (no laptop)
+
+Run the dependency-free Node static server, then open the pages on the Redmi A1 with Chrome:
+
+```bash
+node scripts/serve_static.js 8000
+```
+
+- Babylon: `http://127.0.0.1:8000/engines/babylon/run31.html`
+- PlayCanvas: `http://127.0.0.1:8000/engines/playcanvas/run31.html`
+
+On the phone, run the same command inside Termux (`pkg install nodejs unzip`, then `node scripts/serve_static.js 8000`) after downloading/extracting the repository, or use a local static-file app as a fallback. Stop with `Ctrl+C`. The server blocks dotfiles, `node_modules`, and path traversal. See `docs/REDMI_A1_GUIDE_FA.md` for a short Persian guide and `docs/REDMI_A1_TEST_PACKAGE_RUN33.md` for the full procedure.
+
+For LAN/cloud-preview use, bind explicitly with `--host 0.0.0.0` only when the network/preview path requires it. No public deployment is performed by this repository.
+
 ## Interactive features (both implementations)
 
 Orbit camera (mouse + touch, pinch zoom) · Walk mode (WASD + touch drag + on-screen
@@ -93,6 +108,10 @@ python3 scripts/build_assets.py          # (optional) regenerate the shared asse
 | `docs/ENGINE_COMPARISON_MATRIX_RUN33.md` | Three-engine matrix with evidence labels A–E |
 | `scripts/validate_run31_evidence.js` | Read-only validation of committed RUN-31 evidence |
 | `benchmark/results/run33_evidence_validation.json` | Validation output |
+| `scripts/serve_static.js` | Dependency-free Node static server for phone/LAN testing |
+| `scripts/test_serve_static.js` | Smoke test for the Node static server |
+| `docs/REDMI_A1_GUIDE_FA.md` | Short Persian phone-testing guide |
+| `RUN34_REPORT_2026-12-31.md` | RUN-34 Android/phone execution report and blockers |
 
 ## Honesty rules honoured in this benchmark
 

@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.4.0 — 2026-12-31 (RUN-34)
+
+### Added
+- `scripts/serve_static.js` — dependency-free Node static server with safe path handling, MIME types, directory listing, HEAD support, and `--host`/`--root` options.
+- `scripts/test_serve_static.js` — smoke test for pages, assets, MIME types, directory listing, HEAD, and traversal/dotfile blocking.
+- `docs/REDMI_A1_GUIDE_FA.md` — short Persian Android phone-testing guide.
+- `RUN34_REPORT_2026-12-31.md` — inspection, server/preview findings, test results, blockers, and user instructions.
+
+### Changed
+- `scripts/serve.sh` now uses the Node static server; Python is no longer required.
+- RUN-33 Redmi A1 package points to the Node server and the Persian guide.
+- README documents phone-only testing and the server command.
+
+### Notes
+- No cloud preview/port-forwarding URL was available or verified; no public deployment or tunnel was created.
+- The phone-local Node server is for local testing only. Actual Redmi A1 execution/results are pending the user.
+- No engine selection, city build, deployment, APK/AAB, or Expo EAS Build.
+
 ## 1.3.0 — 2026-12-31 (RUN-33)
 
 ### Added

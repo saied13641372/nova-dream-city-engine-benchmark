@@ -1,5 +1,7 @@
 # RUN-33 REDMI A1 TEST PACKAGE — Phone-First
 
+> **RUN-34 note:** Use the dependency-free Node server `scripts/serve_static.js` (no Python or Playwright). If no cloud preview URL is available, run it on the phone via Termux or use a local server app as a fallback. See `docs/REDMI_A1_GUIDE_FA.md` for a short Persian guide.
+
 **Status: NOT TESTED ON DEVICE.** This package prepares a test; it is not evidence.
 **Target:** Xiaomi Redmi A1 (Android Go, 2 GB RAM, Helio A22, PowerVR GE8320, 720p, Android 12 Go). Any low-end Android phone is acceptable for a first pass, but record the actual model.
 **No APK/AAB, no Expo EAS Build, no deployment/publication, no public tunnel.**
@@ -40,9 +42,14 @@ Limitations to accept:
    - Extract it with a file manager that supports ZIP. You need the folder containing `engines/`, `shared-assets/`, and `scripts/`.
    - Do not upload the ZIP or any extracted files to a public service.
 
-3. **Start a local server on the phone**
-   - Install a lightweight local static-file/server app that can serve a folder (the exact app/name varies by device and store; choose one that runs locally and does not require an account).
-   - Open the app, choose the extracted **repository root** as the folder to serve, and start it on a port such as `8000` or `8931`.
+3. **Start a local server**
+   - Recommended: use the included Node server from the repository root:
+     ```bash
+     node scripts/serve_static.js 8000
+     ```
+     It serves the existing files without modifying them, supports the Babylon/PlayCanvas paths and asset MIME types, and blocks dotfiles/`node_modules`/traversal. Stop with `Ctrl+C`.
+   - On a phone, this can be run with Termux + Node, or you can use a lightweight local static-file app if you prefer (see `docs/REDMI_A1_GUIDE_FA.md`).
+   - If you use a server app, choose the extracted **repository root** as the folder to serve, and start it on a port such as `8000` or `8931`.
    - Allow localhost/network permissions if prompted.
    - Note the URL shown by the app. It may be:
      - `http://127.0.0.1:8000/...` or `http://localhost:8000/...` (phone-local), or
@@ -69,7 +76,7 @@ Limitations to accept:
 
 7. **Stop the server when finished.** Do not leave a public/port-forwarded server running.
 
-**Fallback if no phone server app is available:** stop and record `BLOCKED — no local server path`. Do not use a public upload/host as a substitute without explicit approval. If a computer is later available, serve the repository from that computer on the same Wi-Fi and use its LAN IP.
+**Fallback if no phone server app or Termux/Node path is available:** stop and record `BLOCKED — no local server path`. Do not use a public upload/host as a substitute without explicit approval. If a computer is later available, serve the repository from that computer on the same Wi-Fi and use its LAN IP.
 
 ---
 
