@@ -307,6 +307,8 @@
     renderer: null,
     frames: frameTimes,
     loadMs,
+    resetStats: () => { frameTimes.length = 0; },
+    frameCount: () => frameTimes.length,
     lodProxies: () => lodProxyCount,
     lodActive: () => nodes.vegetation.filter(m => m.__lodEnabled).length,
     switches: () => switchLog,
@@ -402,6 +404,8 @@
         `engine   ${bench.engine}\n` +
         `profile  ${profile}${autoMode ? " / adaptive" : ""} (budget p95 ≤ ${spec.profiles[profile].p95_frame_budget_ms}ms)\n` +
         `draws    ${dc ?? "n/a"}   tris ${Math.round(bench.triangles()).toLocaleString()}\n` +
+        `p95     ${s.p95_ms != null ? s.p95_ms.toFixed(1) + " ms" : "—"}   long>50ms ${s.long_frames_gt50ms}\n` +
+        `load    ${loadMs.toFixed(0)} ms (asset import; not full navigation)\n` +
         `meshes   ${bench.activeMeshes()}  LOD proxies ${bench.lodProxies()} (${bench.lodActive()} armed)\n` +
         `heap     ${hp != null ? hp + " MB" : "unavailable"}\n` +
         `latency  ${il != null ? il.toFixed(1) + " ms (page-internal)" : "—"}\n` +

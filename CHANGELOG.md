@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.3.0 — 2026-12-31 (RUN-33)
+
+### Added
+- `RUN33_BASELINE_2026-12-31.md` — baseline git/evidence/tooling record.
+- `RUN33_REPORT_2026-12-31.md` — defects, fixes, tests, limitations, and delivery checklist.
+- `docs/ADAPTIVE_GRAPHICS_VALIDATION_RUN33.md` — adaptive implementation/execution validation.
+- `docs/WONDERLAND_BLOCKER_RUN33.md` — precise Wonderland blocker and user-run procedure.
+- `docs/REDMI_A1_TEST_PACKAGE_RUN33.md` — phone-first Redmi A1 test package.
+- `docs/REDMI_A1_RESULTS_TEMPLATE_RUN33.md` — fillable device results template.
+- `docs/ENGINE_COMPARISON_MATRIX_RUN33.md` — three-engine matrix with A–E evidence labels.
+- `scripts/validate_run31_evidence.js` and `benchmark/results/run33_evidence_validation.json`.
+
+### Fixed
+- Harness v2: isolated 8 s sampling window via page `resetStats()`/`frameCount()` hooks, per-run harness version, timestamped console/request events, error counts, and an evidence-overwrite guard (`--overwrite` required to replace existing results).
+- Both RUN-31 pages now expose p95 frame time, long-frame count, and asset-import load time in diagnostics (UI-only; measurement logic otherwise preserved).
+- Corrected RUN-32 inconsistencies: raw file count (18, not 20), adaptive demo location (summary JSONs), PlayCanvas heap profile count (3/3, not 2/3), failed-request counts, README node count (56 nodes / 55 meshes), and the Wonderland harness script reference.
+- `scripts/serve.sh` binding limitation documented; RUN-33 adds a phone-first LAN/localhost procedure.
+
+### Notes
+- Existing RUN-31 result files remain v1 historical data and were not overwritten. v2 harness and page hooks are prepared for future runs; Playwright is not installed here, so v2 was not executed.
+- No physical Redmi A1 test, no Wonderland runtime, no engine selection, no deployment, no APK/AAB/EAS build.
+
 ## 1.2.0 — 2026-12-31 (RUN-31)
 
 ### Added

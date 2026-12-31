@@ -1,5 +1,7 @@
 # PHASE 3 — Wonderland Engine limitation (honest record)
 
+**RUN-33 status:** unchanged — desktop editor required, no runtime/page, zero measured cells. See `docs/WONDERLAND_BLOCKER_RUN33.md` for the precise blocker and next-step procedure.
+
 **What was attempted:** operate the Wonderland Editor workflow to build the third
 benchmark implementation.
 

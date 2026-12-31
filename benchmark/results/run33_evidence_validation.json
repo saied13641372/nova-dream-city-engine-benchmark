@@ -1,0 +1,116 @@
+{
+  "report": "RUN-33 benchmark evidence validation",
+  "generated_at": "2026-12-31T16:54:54.566Z",
+  "status": "PASS_WITH_KNOWN_LIMITATIONS",
+  "checks": [
+    {
+      "name": "raw_run31 file count is 18",
+      "status": "PASS",
+      "detail": "found 18"
+    },
+    {
+      "name": "raw_run31 contains exactly the expected 18 run files",
+      "status": "PASS",
+      "detail": "expected 18, found 18"
+    },
+    {
+      "name": "all 18 raw runs report ready === true",
+      "status": "PASS",
+      "detail": "18/18"
+    },
+    {
+      "name": "all 18 raw runs report selection_visible === true",
+      "status": "PASS",
+      "detail": "18/18"
+    },
+    {
+      "name": "all 18 raw runs report glbBytes 913072",
+      "status": "PASS",
+      "detail": "18/18"
+    },
+    {
+      "name": "no raw adaptive-demo files exist (adaptive data is in summaries)",
+      "status": "PASS",
+      "detail": "adaptive demos are embedded in benchmark_summary_run31*.json, not separate raw files"
+    },
+    {
+      "name": "legacy raw runs predate RUN-33 v2 metadata",
+      "status": "WARNING",
+      "detail": "0/18 have harness_version/sample_window_ms/timestamped events; this is a known limitation of historical v1 data, not a structural failure"
+    },
+    {
+      "name": "merged summary exists and has both engines",
+      "status": "PASS",
+      "detail": "babylon + playcanvas present"
+    },
+    {
+      "name": "merged summary has Low/Balanced/High for both engines",
+      "status": "PASS",
+      "detail": "6 profile cells present"
+    },
+    {
+      "name": "merged summary contains adaptive demo for both engines",
+      "status": "PASS",
+      "detail": "adaptive_auto_demo present for both engines"
+    },
+    {
+      "name": "merged summary error arrays match raw counts per profile",
+      "status": "PASS",
+      "detail": "console/failed request counts match"
+    },
+    {
+      "name": "per-engine summaries exist and contain adaptive demos",
+      "status": "PASS",
+      "detail": "both per-engine summaries present"
+    },
+    {
+      "name": "RUN-31 screenshot count is 8",
+      "status": "PASS",
+      "detail": "found 8"
+    },
+    {
+      "name": "RUN-31 screenshots are exactly the expected 8 files",
+      "status": "PASS",
+      "detail": "names match"
+    },
+    {
+      "name": "all 8 screenshots are valid 1280x720 PNGs",
+      "status": "PASS",
+      "detail": "babylon_low.png:ok, babylon_balanced.png:ok, babylon_high.png:ok, babylon_adaptive_final.png:ok, playcanvas_low.png:ok, playcanvas_balanced.png:ok, playcanvas_high.png:ok, playcanvas_adaptive_final.png:ok"
+    },
+    {
+      "name": "Babylon page exposes resetStats/frameCount for an isolated sampling window",
+      "status": "PASS",
+      "detail": "source present"
+    },
+    {
+      "name": "PlayCanvas page exposes resetStats/frameCount for an isolated sampling window",
+      "status": "PASS",
+      "detail": "source present"
+    },
+    {
+      "name": "RUN-33 harness v2 defines 8 s window and version",
+      "status": "PASS",
+      "detail": "harness metadata present"
+    },
+    {
+      "name": "RUN-33 harness protects existing evidence without --overwrite",
+      "status": "PASS",
+      "detail": "overwrite guard present"
+    }
+  ],
+  "counts": {
+    "raw_files": 18,
+    "ready_runs": 18,
+    "selection_runs": 18,
+    "glb_runs": 18,
+    "console_entries": 1,
+    "failed_request_entries": 15,
+    "runs_with_run33_v2_metadata": 0,
+    "screenshots": 8
+  },
+  "known_limitations": [
+    "0/18 have harness_version/sample_window_ms/timestamped events; this is a known limitation of historical v1 data, not a structural failure"
+  ],
+  "conclusion": "Structural checks pass with known limitations; inspect known_limitations."
+}

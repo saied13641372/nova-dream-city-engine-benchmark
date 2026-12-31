@@ -1,5 +1,9 @@
 # RUN-31 DEVICE TEST PACKAGE — Physical-device preparation (NOT a device test)
 
+> **RUN-33 note:** this historical document remains accurate that no device test was performed.
+> For phone-first, Android-only instructions and a corrected local-server procedure, use
+> `docs/REDMI_A1_TEST_PACKAGE_RUN33.md` and `docs/REDMI_A1_RESULTS_TEMPLATE_RUN33.md`.
+
 **Status: NOT TESTED ON DEVICE.** Nothing in this document is a measurement.
 This package only *prepares* a real-device session. A remote headless browser is **not** a
 Redmi A1 test, and none has been performed.
@@ -17,7 +21,7 @@ first pass; results must be labeled with the actual model.
 | `engines/babylon/run31.html` + `run31.js` | Babylon.js RUN-31 page (Low/Balanced/High profiles, diagnostics panel, adaptive auto, drive mode) |
 | `engines/playcanvas/run31.html` + `run31.js` | PlayCanvas RUN-31 page (same feature set, engine-equivalent implementation) |
 | `shared-assets/` | The one shared scene (unchanged GLB + scene.json v1.1.0) — identical bytes for both engines |
-| `scripts/serve.sh` | Local development server (used by the harness; same pages served to the phone) |
+| `scripts/serve.sh` | Local development server (used by `scripts/run_tests.js` on port 8931; not by the RUN-31 harness, which uses its own server on 8941) |
 
 No build step, no bundler, no CDN — every page is plain HTML/JS served from this repository,
 so the phone loads exactly the code that was benchmarked.
@@ -31,6 +35,8 @@ The pages are served from a development machine; nothing is published to the int
    scripts/serve.sh 8931
    ```
    (or `python3 -m http.server 8931 --bind 0.0.0.0` from the repository root)
+
+   **LAN note:** `scripts/serve.sh` binds to `127.0.0.1`, so a phone on the same Wi-Fi cannot reach it via the computer’s LAN IP. Use the alternative `--bind 0.0.0.0` command for LAN access, or use the RUN-33 phone-first package. For local-only testing, `127.0.0.1` is correct.
 2. Find the computer's LAN IP (`ip addr` / `ipconfig`), e.g. `192.168.1.23`.
 3. On the Redmi A1, connect to the **same Wi-Fi network**, open Chrome, go to:
    - `http://192.168.1.23:8931/engines/babylon/run31.html`

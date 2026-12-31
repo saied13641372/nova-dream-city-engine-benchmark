@@ -43,9 +43,14 @@ pretend it was operated. Prepare importable project files and document the limit
    `vehicle_wheel_*` objects to `wheels`; speed 6.0, bounds x ∈ [-45, 45].
 7. Enable export target WebGL2 (WebGPU only if the runtime detection genuinely supports
    it on the test device).
-8. Package the runtime from the editor, add the FPS counter + quality panel components,
-   then run the benchmark harness (`scripts/run_benchmark.py`) against the packaged app.
+8. Package the runtime from the editor, add the FPS counter + quality panel components, then run a dedicated Wonderland harness against the packaged app. The existing `scripts/run_benchmark_run31.js` does not yet include a Wonderland engine entry; do not use it as if it did.
 9. Record results into `benchmark/results/` with the same fields as the other engines.
+
+## RUN-33 status
+
+The blocker remains: Wonderland Editor is a desktop GUI application and cannot be operated in this headless Linux sandbox. No runtime, page, or benchmark evidence exists. See `docs/WONDERLAND_BLOCKER_RUN33.md` for the precise blocker and user-run next-step procedure.
+
+The existing harness `scripts/run_benchmark_run31.js` only knows Babylon and PlayCanvas. It does not include a Wonderland engine entry. Do not run Wonderland through that harness until a real runtime and a dedicated Wonderland harness/page exist.
 
 ## Licensing note
 

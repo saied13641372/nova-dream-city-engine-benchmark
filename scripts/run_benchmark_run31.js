@@ -1,4 +1,6 @@
 /* RUN-31 — reproducible benchmark harness (Playwright + headless Chromium/SwiftShader).
+ * RUN-33 v2 — isolated 8 s sampling window, per-run harness version, timestamped
+ * console/request events, and frame-count instrumentation.
  *
  * HONESTY NOTES (must stay in every report):
  *  - Software rasterizer (SwiftShader). FPS/frame numbers are NOT device-representative.
@@ -12,6 +14,7 @@
  *   node scripts/run_benchmark_run31.js              (all engines, spawns server on :8941)
  *   node scripts/run_benchmark_run31.js babylon      (single engine — sandbox-safe chunk)
  *   node scripts/run_benchmark_run31.js playcanvas
+ *   node scripts/run_benchmark_run31.js --overwrite   (only after preserving/backing up old results)
  */
 const path = require("path");
 process.env.NODE_PATH = "/home/z/.npm-global/lib/node_modules";
@@ -25,15 +28,20 @@ const RESULTS = path.join(ROOT, "benchmark", "results");
 const SHOTS = path.join(ROOT, "benchmark", "screenshots", "run31");
 const PORT = 8941;
 const BASE = `http://127.0.0.1:${PORT}`;
+const HARNESS_VERSION = "run31-v2-2026-12-31";
 const ENGINES = [
   { id: "babylon", name: "Babylon.js 9.33.0", url: "/engines/babylon/run31.html" },
   { id: "playcanvas", name: "PlayCanvas 2.24.3", url: "/engines/playcanvas/run31.html" },
 ];
 const PROFILES = { low: "#pLow", balanced: "#pBal", high: "#pHigh" };
 const REPS = 3;
-const SAMPLE_SECONDS = 8;
+const SAMPLE_WINDOW_S = 8;
+const SAMPLE_TICKS = 4;
 /* Sandbox-safe chunking: run ONE engine per invocation if an id is passed. */
-const ONLY = process.argv.slice(2).filter(a => !a.startsWith("-"));
+const args = process.argv.slice(2);
+const flags = new Set(args.filter(a => a.startsWith("--")));
+const OVERWRITE = flags.has("--overwrite");
+const ONLY = args.filter(a => !a.startsWith("-"));
 const ENGINES_TO_RUN = ONLY.length ? ENGINES.filter(e => ONLY.includes(e.id)) : ENGINES;
 
 function median(a) { const s = [...a].filter(v => v != null).sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : null; }
@@ -93,12 +101,18 @@ async function scenario(page, { rep, engId, profile }) {
   });
   out.selection_text = await page.evaluate(() => (document.getElementById("sel") || {}).textContent || null);
 
-  /* --- sustained rendering + memory sampling --- */
+  /* --- sustained rendering + memory sampling: isolated 8 s window --- */
+  if (await page.evaluate(() => !!(window.__bench && window.__bench.resetStats))) {
+    await page.evaluate(() => window.__bench.resetStats());
+  }
   const heapSamples = [];
   heapSamples.push(await page.evaluate(() => performance.memory ? performance.memory.usedJSHeapSize : null));
-  await page.waitForTimeout(SAMPLE_SECONDS * 500);
-  heapSamples.push(await page.evaluate(() => performance.memory ? performance.memory.usedJSHeapSize : null));
-  await page.waitForTimeout(SAMPLE_SECONDS * 500);
+  const tickMs = SAMPLE_WINDOW_S * 1000 / SAMPLE_TICKS;
+  for (let i = 1; i < SAMPLE_TICKS; i++) {
+    await page.waitForTimeout(tickMs);
+    heapSamples.push(await page.evaluate(() => performance.memory ? performance.memory.usedJSHeapSize : null));
+  }
+  await page.waitForTimeout(tickMs);
   heapSamples.push(await page.evaluate(() => performance.memory ? performance.memory.usedJSHeapSize : null));
 
   const metrics = await page.evaluate(() => {
@@ -108,10 +122,12 @@ async function scenario(page, { rep, engId, profile }) {
       stats: b.stats(), triangles: Math.round(b.triangles()), activeMeshes: b.activeMeshes(),
       drawCalls: b.drawCalls(), renderer: b.renderer,
       lodProxies: b.lodProxies(), lodActive: b.lodActive(),
+      frameSamples: b.frameCount ? b.frameCount() : null,
       jsHeapMB: performance.memory ? +(performance.memory.usedJSHeapSize / 1048576).toFixed(1) : null,
     };
   });
   out.metrics = metrics;
+  out.sample_window_ms = SAMPLE_WINDOW_S * 1000;
   out.heap_mb = heapSamples.filter(v => v != null).map(v => +(v / 1048576).toFixed(1));
   out.heap_growth_mb = heapSamples.every(v => v != null) ? +((heapSamples[heapSamples.length - 1] - heapSamples[0]) / 1048576).toFixed(1) : null;
 
@@ -122,7 +138,14 @@ async function scenario(page, { rep, engId, profile }) {
 function eng_of(id) { return ENGINES.find(e => e.id === id).id; }
 
 async function main() {
-  fs.mkdirSync(path.join(RESULTS, "raw_run31"), { recursive: true });
+  const rawDir = path.join(RESULTS, "raw_run31");
+  const existingEvidence = fs.existsSync(rawDir) && fs.readdirSync(rawDir).some(f => f.endsWith(".json"));
+  if (existingEvidence && !OVERWRITE) {
+    console.error("REFUSING TO OVERWRITE existing RUN-31 evidence.");
+    console.error("Preserve/back up the old results first, then re-run with --overwrite, or use a new output directory.");
+    process.exit(1);
+  }
+  fs.mkdirSync(rawDir, { recursive: true });
   fs.mkdirSync(SHOTS, { recursive: true });
   const server = await serve();
 
@@ -140,7 +163,13 @@ async function main() {
   }));
   await envPage.close();
 
-  const all = { environment: envInfo, evidence_class: "HEADLESS-SIMULATED (SwiftShader software rasterizer)", runs: {} };
+  const all = {
+    harness_version: HARNESS_VERSION,
+    sample_window_ms: SAMPLE_WINDOW_S * 1000,
+    environment: envInfo,
+    evidence_class: "HEADLESS-SIMULATED (SwiftShader software rasterizer)",
+    runs: {}
+  };
 
   for (const eng of ENGINES_TO_RUN) {
     all.runs[eng.id] = {};
@@ -148,11 +177,32 @@ async function main() {
       const reps = [];
       for (let rep = 1; rep <= REPS; rep++) {
         const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
-        const consoleErrors = [], failedRequests = [];
-        page.on("console", m => { if (m.type() === "error") consoleErrors.push(m.text().slice(0, 300)); });
-        page.on("pageerror", e => consoleErrors.push("pageerror: " + String(e).slice(0, 300)));
-        page.on("requestfailed", r => failedRequests.push(r.url()));
-        page.on("response", r => { if (r.status() >= 400) failedRequests.push(r.status() + " " + r.url()); });
+        const consoleErrors = [], failedRequests = [], consoleEvents = [], failedRequestEvents = [];
+        page.on("console", m => {
+          if (m.type() === "error") {
+            const text = m.text().slice(0, 300);
+            consoleErrors.push(text);
+            consoleEvents.push({ t: new Date().toISOString(), text, type: m.type() });
+          }
+        });
+        page.on("pageerror", e => {
+          const text = "pageerror: " + String(e).slice(0, 300);
+          consoleErrors.push(text);
+          consoleEvents.push({ t: new Date().toISOString(), text, type: "pageerror" });
+        });
+        page.on("requestfailed", r => {
+          const failure = r.failure ? r.failure() : null;
+          const entry = { t: new Date().toISOString(), url: r.url(), failure: failure ? failure.errorText : null };
+          failedRequestEvents.push(entry);
+          failedRequests.push(entry.url + (entry.failure ? ` (${entry.failure})` : ""));
+        });
+        page.on("response", r => {
+          if (r.status() >= 400) {
+            const entry = { t: new Date().toISOString(), url: r.url(), status: r.status() };
+            failedRequestEvents.push(entry);
+            failedRequests.push(`${r.status()} ${r.url()}`);
+          }
+        });
 
         const cold = await openReady(page, BASE + eng.url);
         let warmMs = null;
@@ -184,10 +234,15 @@ async function main() {
         await page.close();
         const runRec = {
           rep, profile,
+          harness_version: HARNESS_VERSION,
+          sample_window_ms: sc.sample_window_ms ?? null,
           coldMs: cold.navMs, warmMs, reenterMs: reenter.navMs, reloadMs: reload2.navMs,
           ready: cold.ready && reenter.ready && reload2.ready, readyErr: cold.readyErr || reenter.readyErr || reload2.readyErr,
           scenario: sc, assets,
           consoleErrors: consoleErrors.slice(0, 10), failedRequests: failedRequests.slice(0, 10),
+          consoleEvents: consoleEvents.slice(0, 10), failedRequestEvents: failedRequestEvents.slice(0, 10),
+          console_error_count: consoleErrors.length,
+          failed_request_count: failedRequests.length,
         };
         reps.push(runRec);
         fs.writeFileSync(path.join(RESULTS, "raw_run31", `${eng.id}_${profile}_rep${rep}.json`), JSON.stringify(runRec, null, 2));
@@ -216,6 +271,8 @@ async function main() {
         glb_bytes: { median: median(ok.map(r => r.assets.glbBytes)) },
         console_errors: reps.flatMap(r => r.consoleErrors).slice(0, 10),
         failed_requests: reps.flatMap(r => r.failedRequests).slice(0, 10),
+        console_error_count: reps.reduce((n, r) => n + (r.console_error_count || 0), 0),
+        failed_request_count: reps.reduce((n, r) => n + (r.failed_request_count || 0), 0),
       };
     }
 
@@ -242,9 +299,17 @@ async function main() {
     await page.screenshot({ path: path.join(SHOTS, `${eng.id}_adaptive_final.png`) });
     await page.close();
     all.runs[eng.id].adaptive_auto_demo = {
-      ready: cold.ready, evidence_class: "HEADLESS-SIMULATED",
-      final_profile: adaptive.final_profile, switches: adaptive.switches,
-      p95_ms_after: adaptive.stats.p95_ms, console_errors: ce.slice(0, 6), failed_requests: fr.slice(0, 6),
+      ready: cold.ready,
+      harness_version: HARNESS_VERSION,
+      demo_duration_s: 43.2,
+      evidence_class: "HEADLESS-SIMULATED",
+      final_profile: adaptive.final_profile,
+      switches: adaptive.switches,
+      p95_ms_after: adaptive.stats.p95_ms,
+      console_errors: ce.slice(0, 6),
+      failed_requests: fr.slice(0, 6),
+      console_error_count: ce.length,
+      failed_request_count: fr.length,
     };
     console.log(`[${eng.id}/adaptive] final=${adaptive.final_profile} switches=${adaptive.switches.length}`);
   }

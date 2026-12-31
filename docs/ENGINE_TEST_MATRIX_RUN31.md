@@ -53,13 +53,13 @@
 | Page-internal input→frame latency (ms) | 0.1–0.2 | 0.2 | 0.1–0.2 | 0.2 | 0.2 | 0.2 |
 | Texture memory | UNAVAILABLE (no supported browser API; not estimated) | — | — | UNAVAILABLE | — | — |
 | True device touch latency | NOT TESTED ON DEVICE | — | — | NOT TESTED ON DEVICE | — | — |
-| Console errors / failed requests (9 runs total) | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 1 / 3² |
+| Console errors / failed requests (18 runs total) | 0 / 3 | 0 / 3 | 0 / 3 | 0 / 1 | 0 / 2 | 1 / 3² |
+| Totals | 0 / 9 | | | 0 / 1 | 0 / 2 | 1 / 3 |
 
 ¹ Triangles differ by profile because RUN-31's prototype LOD swaps vegetation proxies at profile-specific distances
 (Babylon high = 70,560 includes its extra sky-dome mesh + pipeline; the shared GLB alone is 26,968).
 PlayCanvas low/balanced/high show real LOD-driven reductions (18,672 / 21,660 / 26,968).
-² One transient harness-server fetch failure in one PlayCanvas rep (`Failed to fetch` on scene.json/GLB during rapid
-sequential navigation); the page still rendered and completed its measurement. Recorded, not hidden.
+² One PlayCanvas high rep has a console `TypeError: Failed to fetch` and two failed requests; other failed-request entries are late/duplicate fetch records without console errors. All 18 runs report `ready: true` and GLB transfer `913072`. The raw data does not include timestamps/sequencing, so late-versus-causal cannot be proven. See `benchmark/results/run33_evidence_validation.json` and `docs/ADAPTIVE_GRAPHICS_VALIDATION_RUN33.md`.
 
 ## 4. Adaptive-graphics capability matrix (Instruction 4)
 
@@ -80,7 +80,7 @@ sequential navigation); the page still rendered and completed its measurement. R
 | Device-temperature reading | NOT IMPLEMENTED (no permission-safe web API; frame-time signals only — per v1.7 §53.2) | NOT IMPLEMENTED (same) | DOCUMENTED ONLY |
 | Profiles measured (headless) | YES (table §3) | YES (table §3) | NO |
 
-Raw evidence: `benchmark/results/benchmark_summary_run31.json`, `benchmark/results/raw_run31/*.json` (18 reps + 2 adaptive demos), screenshots `benchmark/screenshots/run31/*.png` (8 genuine captures from the running scenes).
+Raw evidence: `benchmark/results/benchmark_summary_run31.json` and per-engine summaries contain the 18 reps plus adaptive demo data; `benchmark/results/raw_run31/*.json` contains the 18 rep files (no separate adaptive-demo raw files). Screenshots: `benchmark/screenshots/run31/*.png` (8 valid 1280×720 PNGs).
 
 Reproduce:
 ```bash

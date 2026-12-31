@@ -74,7 +74,7 @@ Environment-valid relative findings (these ARE meaningful for planning):
 2. **Payload:** PlayCanvas ships ~70% less JavaScript for the same scene — decisive on Android Go data plans.
 3. **LOD evidence:** rendered triangles scale exactly as specified — PC 26,968 → 21,660 → 18,672 and
    Babylon 70,560 → 51,144 as profiles step High → Balanced/Low with proxies armed.
-4. **Heap:** PlayCanvas used less heap in 2 of 3 profiles; Babylon's extra sky/pipeline meshes cost memory.
+4. **Heap:** PlayCanvas used less heap in all 3 profiles; Babylon's extra sky/pipeline meshes cost memory.
 5. **FPS itself is NOT a winner-deciding metric here** (CPU rasterizer). Both engines kept the scene stable for
    the full window with zero long-frame crashes.
 
@@ -122,7 +122,7 @@ Wonderland therefore has **zero measured cells** in every table above and cannot
 | Evidence | Path |
 |---|---|
 | Merged summary | `benchmark/results/benchmark_summary_run31.json` |
-| Per-run raw data (18 runs + 2 adaptive demos) | `benchmark/results/raw_run31/*.json` |
+| Per-run raw data (18 reps) plus adaptive demo data embedded in the summary JSONs | `benchmark/results/raw_run31/*.json`; `benchmark/results/benchmark_summary_run31*.json` |
 | Screenshots (8, from the live scenes) | `benchmark/screenshots/run31/*.png` |
 | Test/scenario matrix | `docs/ENGINE_TEST_MATRIX_RUN31.md` |
 | Baseline audit (Instruction 1) | `docs/RUN31_BASELINE_AUDIT.md` |

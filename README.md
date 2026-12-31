@@ -25,7 +25,7 @@ A professional, fully isolated technical benchmark comparing three web 3D engine
   ambient, sky colors, camera positions (orbit + walk), vehicle behaviour, profiles
 
 Every engine loads the **same GLB** (`models/dream-city.glb`, 912,772 bytes,
-26,968 unique triangles, 55 nodes) and the **same scene.json**. Asset sources and
+26,968 unique triangles, 56 nodes / 55 meshes) and the **same scene.json**. Asset sources and
 licenses: `shared-assets/ASSET_LICENSES.md`.
 
 ## Run it
@@ -79,6 +79,20 @@ python3 scripts/build_assets.py          # (optional) regenerate the shared asse
 | `docs/ENGINE_DECISION_BRIEF_RUN31.md` | **RUN-31** — recommendation brief (user decides; no selection made) |
 | `docs/DEVICE_TEST_PACKAGE_RUN31.md` | **RUN-31** — Redmi A1 test package (NOT TESTED ON DEVICE) |
 | `RUN31_REPORT_2026-12-31.md` | **RUN-31** — delivery report + four-state checklist |
+
+## RUN-33 evidence repair and device preparation
+
+| Document | Content |
+|---|---|
+| `RUN33_BASELINE_2026-12-31.md` | Baseline git/evidence/tooling record before changes |
+| `RUN33_REPORT_2026-12-31.md` | RUN-33 defects, fixes, tests, limitations, and delivery checklist |
+| `docs/ADAPTIVE_GRAPHICS_VALIDATION_RUN33.md` | Adaptive feature/code/execution validation and remaining gaps |
+| `docs/WONDERLAND_BLOCKER_RUN33.md` | Precise Wonderland blocker and user-run next-step procedure |
+| `docs/REDMI_A1_TEST_PACKAGE_RUN33.md` | Phone-first Redmi A1 test procedure and limitations |
+| `docs/REDMI_A1_RESULTS_TEMPLATE_RUN33.md` | Fillable physical-device results template |
+| `docs/ENGINE_COMPARISON_MATRIX_RUN33.md` | Three-engine matrix with evidence labels A–E |
+| `scripts/validate_run31_evidence.js` | Read-only validation of committed RUN-31 evidence |
+| `benchmark/results/run33_evidence_validation.json` | Validation output |
 
 ## Honesty rules honoured in this benchmark
 
