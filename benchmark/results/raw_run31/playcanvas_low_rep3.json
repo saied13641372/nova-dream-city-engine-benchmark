@@ -1,0 +1,51 @@
+{
+  "rep": 3,
+  "profile": "low",
+  "coldMs": 293,
+  "warmMs": 115,
+  "reenterMs": 279,
+  "reloadMs": 290,
+  "ready": true,
+  "readyErr": null,
+  "scenario": {
+    "camera_drag_input_latency_ms": 0.2,
+    "pick_point": {
+      "x": 269.06153235048976,
+      "y": 347.91774499449855
+    },
+    "selection_visible": true,
+    "selection_text": "Selected: Building 1",
+    "metrics": {
+      "engine": "PlayCanvas 2.24.3 (RUN-31)",
+      "profile": "low",
+      "loadMs": 4,
+      "stats": {
+        "avg_fps": 4.166887637980787,
+        "median_ms": 49.5,
+        "p95_ms": 759.8999999999069,
+        "long_frames_gt50ms": 27
+      },
+      "triangles": 18672,
+      "activeMeshes": 27,
+      "drawCalls": 27,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "lodProxies": 36,
+      "lodActive": 28,
+      "jsHeapMB": 51
+    },
+    "heap_mb": [
+      51,
+      51,
+      51
+    ],
+    "heap_growth_mb": 0
+  },
+  "assets": {
+    "resourceEntries": 4,
+    "transferredBytes": 3841410,
+    "jsBytes": 2922324,
+    "glbBytes": 913072
+  },
+  "consoleErrors": [],
+  "failedRequests": []
+}

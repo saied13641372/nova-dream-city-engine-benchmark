@@ -1,0 +1,56 @@
+{
+  "rep": 1,
+  "profile": "high",
+  "coldMs": 342,
+  "warmMs": 125,
+  "reenterMs": 362,
+  "reloadMs": 250,
+  "ready": true,
+  "readyErr": null,
+  "scenario": {
+    "camera_drag_input_latency_ms": 0.2,
+    "pick_point": {
+      "x": 269.06153235048976,
+      "y": 347.91774499449855
+    },
+    "selection_visible": true,
+    "selection_text": "Selected: Building 1",
+    "metrics": {
+      "engine": "PlayCanvas 2.24.3 (RUN-31)",
+      "profile": "high",
+      "loadMs": 4,
+      "stats": {
+        "avg_fps": 2.7789446473002233,
+        "median_ms": 511.39999999990687,
+        "p95_ms": 1036.1000000000931,
+        "long_frames_gt50ms": 24
+      },
+      "triangles": 26968,
+      "activeMeshes": 55,
+      "drawCalls": 96,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "lodProxies": 36,
+      "lodActive": 0,
+      "jsHeapMB": 42.6
+    },
+    "heap_mb": [
+      42.6,
+      42.6,
+      42.6
+    ],
+    "heap_growth_mb": 0
+  },
+  "assets": {
+    "resourceEntries": 4,
+    "transferredBytes": 3841410,
+    "jsBytes": 2922324,
+    "glbBytes": 913072
+  },
+  "consoleErrors": [
+    "TypeError: Failed to fetch"
+  ],
+  "failedRequests": [
+    "http://127.0.0.1:8941/shared-assets/scene.json",
+    "http://127.0.0.1:8941/shared-assets/models/dream-city.glb"
+  ]
+}

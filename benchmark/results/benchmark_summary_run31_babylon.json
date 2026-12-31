@@ -1,0 +1,238 @@
+{
+  "environment": {
+    "webgl2": true,
+    "webgpu": true,
+    "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/143.0.7499.4 Safari/537.36",
+    "heap_api": true
+  },
+  "evidence_class": "HEADLESS-SIMULATED (SwiftShader software rasterizer)",
+  "runs": {
+    "babylon": {
+      "low": {
+        "reps": 3,
+        "ready_reps": 3,
+        "cold_ms": {
+          "median": 646,
+          "all": [
+            889,
+            618,
+            646
+          ]
+        },
+        "warm_ms": {
+          "median": 198,
+          "all": [
+            198,
+            164,
+            212
+          ]
+        },
+        "reenter_ms": {
+          "median": 488
+        },
+        "avg_fps": {
+          "median": 3.192999857334059,
+          "all": [
+            3.192999857334059,
+            3.1536414703853355,
+            3.2273029832382
+          ]
+        },
+        "median_frame_ms": {
+          "median": 367.30000000004657
+        },
+        "p95_frame_ms": {
+          "median": 706.6999999999534
+        },
+        "long_frames_gt50ms": {
+          "median": 34
+        },
+        "draw_calls": {
+          "median": 5939
+        },
+        "triangles": {
+          "median": 51144
+        },
+        "lod_proxies": 36,
+        "selection_ok_reps": 3,
+        "camera_input_latency_ms": {
+          "median": 0.2
+        },
+        "js_heap_mb": {
+          "median": 61
+        },
+        "heap_growth_mb": {
+          "median": 0
+        },
+        "js_bytes": {
+          "median": 9731130
+        },
+        "glb_bytes": {
+          "median": 913072
+        },
+        "console_errors": [],
+        "failed_requests": [
+          "http://127.0.0.1:8941/shared-assets/scene.json",
+          "http://127.0.0.1:8941/shared-assets/models/dream-city.glb",
+          "http://127.0.0.1:8941/shared-assets/models/dream-city.glb"
+        ]
+      },
+      "balanced": {
+        "reps": 3,
+        "ready_reps": 3,
+        "cold_ms": {
+          "median": 833,
+          "all": [
+            855,
+            833,
+            802
+          ]
+        },
+        "warm_ms": {
+          "median": 277,
+          "all": [
+            177,
+            277,
+            278
+          ]
+        },
+        "reenter_ms": {
+          "median": 591
+        },
+        "avg_fps": {
+          "median": 2.6700777427286915,
+          "all": [
+            2.635079177855289,
+            2.675448933960994,
+            2.6700777427286915
+          ]
+        },
+        "median_frame_ms": {
+          "median": 450.9000000000233
+        },
+        "p95_frame_ms": {
+          "median": 929.0999999999767
+        },
+        "long_frames_gt50ms": {
+          "median": 29
+        },
+        "draw_calls": {
+          "median": 5093
+        },
+        "triangles": {
+          "median": 51144
+        },
+        "lod_proxies": 36,
+        "selection_ok_reps": 3,
+        "camera_input_latency_ms": {
+          "median": 0.2
+        },
+        "js_heap_mb": {
+          "median": 51
+        },
+        "heap_growth_mb": {
+          "median": 0
+        },
+        "js_bytes": {
+          "median": 9731130
+        },
+        "glb_bytes": {
+          "median": 913072
+        },
+        "console_errors": [],
+        "failed_requests": [
+          "http://127.0.0.1:8941/shared-assets/scene.json",
+          "http://127.0.0.1:8941/shared-assets/scene.json",
+          "http://127.0.0.1:8941/shared-assets/scene.json"
+        ]
+      },
+      "high": {
+        "reps": 3,
+        "ready_reps": 3,
+        "cold_ms": {
+          "median": 617,
+          "all": [
+            617,
+            854,
+            611
+          ]
+        },
+        "warm_ms": {
+          "median": 185,
+          "all": [
+            182,
+            185,
+            303
+          ]
+        },
+        "reenter_ms": {
+          "median": 595
+        },
+        "avg_fps": {
+          "median": 2.043634697201465,
+          "all": [
+            2.043634697201465,
+            2.0817643565205084,
+            1.908802853387582
+          ]
+        },
+        "median_frame_ms": {
+          "median": 166.09999999997672
+        },
+        "p95_frame_ms": {
+          "median": 1526
+        },
+        "long_frames_gt50ms": {
+          "median": 21
+        },
+        "draw_calls": {
+          "median": 3892
+        },
+        "triangles": {
+          "median": 70560
+        },
+        "lod_proxies": 36,
+        "selection_ok_reps": 3,
+        "camera_input_latency_ms": {
+          "median": 0.1
+        },
+        "js_heap_mb": {
+          "median": 54.2
+        },
+        "heap_growth_mb": {
+          "median": 0
+        },
+        "js_bytes": {
+          "median": 9731130
+        },
+        "glb_bytes": {
+          "median": 913072
+        },
+        "console_errors": [],
+        "failed_requests": [
+          "http://127.0.0.1:8941/shared-assets/scene.json",
+          "http://127.0.0.1:8941/shared-assets/scene.json",
+          "http://127.0.0.1:8941/shared-assets/models/dream-city.glb"
+        ]
+      },
+      "adaptive_auto_demo": {
+        "ready": true,
+        "evidence_class": "HEADLESS-SIMULATED",
+        "final_profile": "low",
+        "switches": [
+          {
+            "t": "2026-12-31T14:09:19.830Z",
+            "from": "balanced",
+            "to": "low",
+            "p95_ms": 791.6,
+            "reason": "budget exceeded ×3"
+          }
+        ],
+        "p95_ms_after": 650.5,
+        "console_errors": [],
+        "failed_requests": []
+      }
+    }
+  },
+  "software_renderer_warning": "All measurements come from headless Chromium on SwiftShader (software rasterizer). They are real measurements of THIS environment, not of any physical device. Redmi A1 (or any handheld): NOT TESTED."
+}

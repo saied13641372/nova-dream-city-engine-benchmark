@@ -214,9 +214,28 @@
         const mis = cityRoot.findComponents("render")
           .flatMap(r => r.meshInstances)
           .filter(mi => mi.node && /building_|vehicle_/.test(mi.node.name));
-        const picked = cam.pick(lastClickX, lastClickY, mis);
-        if (picked && picked.node) {
-          const n = picked.node.name;
+        /* PC 2.24.3 engine-only build has no camera.pick(); RUN-28 swallowed that with a
+         * try/catch. RUN-31: try native pick, else screen-space nearest-center hit test
+         * (documented prototype tap-target selection, equivalent intent). */
+        let picked = null;
+        try { picked = cam.pick(lastClickX, lastClickY, mis); } catch (e) { picked = null; }
+        if (!picked) {
+          /* Screen-space nearest-center hit test over entity-named render components
+           * (mi.node names in this GLB are mesh-internal and do not always match the
+           * entity names). worldToScreen z = view-space distance: positive = in front. */
+          const comps = cityRoot.findComponents("render").filter(r => /building_|vehicle_/.test(r.entity.name));
+          let bestD = 90, bestMi = null;   // 90 px tap radius
+          comps.forEach(r => {
+            if (!r.meshInstances.length || !r.meshInstances[0].aabb) return;
+            const s = cam.worldToScreen(r.meshInstances[0].aabb.center);
+            if (!(s.z > 0)) return;              // behind the camera
+            const d = Math.hypot(s.x - lastClickX, s.y - lastClickY);
+            if (d < bestD) { bestD = d; bestMi = r.meshInstances[0]; }
+          });
+          picked = bestMi;
+        }
+        if (picked && (picked.node || picked.material)) {
+          const n = picked.node ? picked.node.name : "?";
           selBox.textContent = "Selected: " + (/building_(\d)/.exec(n) ? "Building " + n.match(/building_(\d)/)[1] : /vehicle/.test(n) ? "Vehicle" : n);
           selBox.style.display = "block";
           mis.forEach(mi => { if (!mi.__baseMat) mi.__baseMat = mi.material; mi.material = mi.__baseMat; });

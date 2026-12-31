@@ -1,0 +1,53 @@
+{
+  "rep": 2,
+  "profile": "high",
+  "coldMs": 854,
+  "warmMs": 185,
+  "reenterMs": 488,
+  "reloadMs": 701,
+  "ready": true,
+  "readyErr": null,
+  "scenario": {
+    "camera_drag_input_latency_ms": 0.1,
+    "pick_point": {
+      "x": 834.6339988318056,
+      "y": 579.1982636251958
+    },
+    "selection_visible": true,
+    "selection_text": "Selected: Building 1",
+    "metrics": {
+      "engine": "Babylon.js 9.33.0 (RUN-31)",
+      "profile": "high",
+      "loadMs": 119,
+      "stats": {
+        "avg_fps": 2.0817643565205084,
+        "median_ms": 183.5,
+        "p95_ms": 1764.4000000000233,
+        "long_frames_gt50ms": 21
+      },
+      "triangles": 70560,
+      "activeMeshes": 51,
+      "drawCalls": 3892,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "lodProxies": 36,
+      "lodActive": 0,
+      "jsHeapMB": 54.2
+    },
+    "heap_mb": [
+      54.2,
+      54.2,
+      54.2
+    ],
+    "heap_growth_mb": 0
+  },
+  "assets": {
+    "resourceEntries": 5,
+    "transferredBytes": 10650216,
+    "jsBytes": 9731130,
+    "glbBytes": 913072
+  },
+  "consoleErrors": [],
+  "failedRequests": [
+    "http://127.0.0.1:8941/shared-assets/scene.json"
+  ]
+}

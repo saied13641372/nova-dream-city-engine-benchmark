@@ -1,0 +1,53 @@
+{
+  "rep": 1,
+  "profile": "balanced",
+  "coldMs": 367,
+  "warmMs": 159,
+  "reenterMs": 306,
+  "reloadMs": 312,
+  "ready": true,
+  "readyErr": null,
+  "scenario": {
+    "camera_drag_input_latency_ms": 0.3,
+    "pick_point": {
+      "x": 269.06153235048976,
+      "y": 347.91774499449855
+    },
+    "selection_visible": true,
+    "selection_text": "Selected: Building 1",
+    "metrics": {
+      "engine": "PlayCanvas 2.24.3 (RUN-31)",
+      "profile": "balanced",
+      "loadMs": 5,
+      "stats": {
+        "avg_fps": 2.8438837110096995,
+        "median_ms": 407.89999999990687,
+        "p95_ms": 1009.6000000000931,
+        "long_frames_gt50ms": 25
+      },
+      "triangles": 21660,
+      "activeMeshes": 38,
+      "drawCalls": 72,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "lodProxies": 36,
+      "lodActive": 17,
+      "jsHeapMB": 29.8
+    },
+    "heap_mb": [
+      29.8,
+      29.8,
+      29.8
+    ],
+    "heap_growth_mb": 0
+  },
+  "assets": {
+    "resourceEntries": 4,
+    "transferredBytes": 3841410,
+    "jsBytes": 2922324,
+    "glbBytes": 913072
+  },
+  "consoleErrors": [],
+  "failedRequests": [
+    "http://127.0.0.1:8941/shared-assets/models/dream-city.glb"
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "rep": 3,
+  "profile": "high",
+  "coldMs": 611,
+  "warmMs": 303,
+  "reenterMs": 595,
+  "reloadMs": 525,
+  "ready": true,
+  "readyErr": null,
+  "scenario": {
+    "camera_drag_input_latency_ms": 22.1,
+    "pick_point": {
+      "x": 834.5406810790336,
+      "y": 579.1926828266556
+    },
+    "selection_visible": true,
+    "selection_text": "Selected: Building 1",
+    "metrics": {
+      "engine": "Babylon.js 9.33.0 (RUN-31)",
+      "profile": "high",
+      "loadMs": 100,
+      "stats": {
+        "avg_fps": 1.908802853387582,
+        "median_ms": 140.5,
+        "p95_ms": 1526,
+        "long_frames_gt50ms": 22
+      },
+      "triangles": 70560,
+      "activeMeshes": 51,
+      "drawCalls": 4006,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "lodProxies": 36,
+      "lodActive": 0,
+      "jsHeapMB": 51
+    },
+    "heap_mb": [
+      51,
+      51,
+      51
+    ],
+    "heap_growth_mb": 0
+  },
+  "assets": {
+    "resourceEntries": 5,
+    "transferredBytes": 10650216,
+    "jsBytes": 9731130,
+    "glbBytes": 913072
+  },
+  "consoleErrors": [],
+  "failedRequests": [
+    "http://127.0.0.1:8941/shared-assets/models/dream-city.glb"
+  ]
+}
