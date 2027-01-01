@@ -78,6 +78,10 @@ python3 scripts/build_assets.py          # (optional) regenerate the shared asse
 | `docs/ENGINE_TEST_MATRIX_RUN31.md` | **RUN-31** — scenario/capability matrices with measured medians |
 | `docs/ENGINE_DECISION_BRIEF_RUN31.md` | **RUN-31** — recommendation brief (user decides; no selection made) |
 | `docs/DEVICE_TEST_PACKAGE_RUN31.md` | **RUN-31** — Redmi A1 test package (NOT TESTED ON DEVICE) |
+| `NOVA_DREAM_CITY_RUN35_ANDROID_TEST.zip` | **RUN-35** — compact offline Android test package |
+| `NOVA_DREAM_CITY_RUN35_ANDROID_TEST.sha256` | **RUN-35** — SHA-256 checksum for the ZIP |
+| `docs/REDMI_A1_GUIDE_FA.md` | **RUN-35** — phone-only Persian setup, Termux commands, local URLs, and troubleshooting |
+| `docs/REDMI_A1_RESULTS_TEMPLATE_FA.md` | **RUN-35** — Persian phone-fillable device results template |
 | `RUN31_REPORT_2026-12-31.md` | **RUN-31** — delivery report + four-state checklist |
 
 ## Honesty rules honoured in this benchmark
