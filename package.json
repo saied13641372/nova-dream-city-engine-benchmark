@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "serve": "bash scripts/serve.sh 8931",
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js",
+    "metrics": "node scripts/collect_release_metrics.js"
   }
 }

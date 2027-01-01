@@ -46,6 +46,9 @@ export class PlayCanvasAdapter {
     this.game.state.worldPosition={x:pos.x,y:pos.y,z:pos.z};
   }
   interact() { this.game.recordInteraction("district",1,{district:"founders"}); }
-  setProfile(profile) { if (this.app) this.app.graphicsDevice.maxPixelRatio=profile==="mobile"?1.5:2; }
+  setProfile(profile) {
+    if (!this.app) return;
+    this.app.graphicsDevice.maxPixelRatio=profile==="low"?1:profile==="balanced"?1.5:2;
+  }
   async destroy() { this.app?.destroy(); }
 }

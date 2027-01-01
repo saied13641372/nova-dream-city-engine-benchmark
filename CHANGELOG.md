@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.3.0 — 2027-01-01 (Part 2A/2B and Part 3)
+
+### Added
+- Independent Persian RTL gameplay shell under `game/` with Babylon.js and PlayCanvas
+  adapters and an honest unavailable-runtime adapter for Wonderland.
+- Engine-neutral inventory, economy, construction, property, vehicle, animal, district,
+  mission, event, and versioned local-save systems.
+- Three real Low/Balanced/High graphics profiles and bounded frame hysteresis in
+  `game/core/GraphicsSystem.js`.
+- Planned district manifests for future Garden, Learning, Nature and Mystery districts.
+- Automated Node checks for gameplay and adaptive graphics behavior.
+- `docs/PART3_ACCEPTANCE_REPORT_FA.md` and local asset metrics output.
+
+### Notes
+- This delivery is a standalone gameplay foundation, not a complete production city.
+- No APK/AAB, Android packaging, deployment or paid service was used.
+- Redmi A1 rendering, FPS, memory, battery and thermal behavior remain NOT TESTED.
+- Wonderland remains executable only after a legitimate editor-built runtime is available.
+
 ## 1.2.0 — 2026-12-31 (RUN-31)
 
 ### Added

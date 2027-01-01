@@ -42,7 +42,11 @@ export class BabylonAdapter {
     this.game.state.worldPosition = { x: this.camera.position.x, y: this.camera.position.y, z: this.camera.position.z };
   }
   interact() { this.game.recordInteraction("district", 1, { district: "founders" }); }
-  setProfile(profile) { this.engine.setHardwareScalingLevel(profile === "mobile" ? 1.5 : 1); }
+  setProfile(profile) {
+    if (!this.engine) return;
+    const scaling = profile === "low" ? 1.5 : profile === "balanced" ? 1.15 : 1;
+    this.engine.setHardwareScalingLevel(scaling);
+  }
   async destroy() {
     window.removeEventListener("keydown", this.keyDown);
     window.removeEventListener("keyup", this.keyUp);

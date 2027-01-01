@@ -1,0 +1,21 @@
+{
+  "generatedAt": "2027-01-01T05:14:50.704Z",
+  "status": "AUTOMATED_LOCAL_MEASUREMENTS_ONLY",
+  "initialGameFilesBytes": 18533,
+  "files": {
+    "game/index.html": 2240,
+    "game/styles.css": 3054,
+    "game/game.js": 13239,
+    "shared-assets/models/dream-city.glb": 912772,
+    "shared-assets/scene.json": 5714
+  },
+  "startupTimeMs": null,
+  "fps": null,
+  "frameTime": null,
+  "memory": null,
+  "networkUsage": null,
+  "redmiA1": "NOT_TESTED",
+  "webglRendering": "NOT_TESTED",
+  "temperature": "NOT_TESTED",
+  "battery": "NOT_TESTED"
+}

@@ -5,6 +5,7 @@ import { EventBus } from "../game/core/EventBus.js";
 import { InventorySystem, EconomySystem, ConstructionSystem } from "../game/core/Systems.js";
 import { PropertySystem, VehicleSystem, AnimalSystem, DistrictSystem } from "../game/core/WorldSystems.js";
 import { MissionSystem } from "../game/core/MissionSystem.js";
+import { GraphicsSystem, AdaptiveGraphicsManager, GRAPHICS_PROFILES } from "../game/core/GraphicsSystem.js";
 
 function mockStorage() {
   const map = new Map();
@@ -93,4 +94,27 @@ test("district loading preserves state and rejects unknown districts", async () 
   assert.equal((await districts.load("founders")).ok, true);
   assert.equal(districts.active(), "founders");
   assert.equal((await districts.load("missing")).ok, false);
+});
+
+test("graphics profiles are distinct and capability recommendation is bounded", () => {
+  const { state, bus } = makeWorld();
+  state.settings.profile = "balanced";
+  const graphics = new GraphicsSystem(state, bus, { navigator: { deviceMemory: 2, hardwareConcurrency: 4 } });
+  assert.equal(graphics.recommendForCapabilities(), "low");
+  assert.equal(GRAPHICS_PROFILES.low.shadowMapSize < GRAPHICS_PROFILES.high.shadowMapSize, true);
+  assert.equal(graphics.setProfile("high", "manual"), true);
+  assert.equal(graphics.profile().bloom, true);
+});
+
+test("adaptive graphics uses hysteresis and does not invent temperature", () => {
+  const { state, bus } = makeWorld();
+  state.settings.profile = "high";
+  const graphics = new GraphicsSystem(state, bus, { navigator: { deviceMemory: 2, hardwareConcurrency: 4 } });
+  assert.equal(graphics.detectCapabilities().temperatureApi, null);
+  const adaptive = new AdaptiveGraphicsManager(graphics, { windowSize: 12, badWindows: 3, goodWindows: 4 });
+  for (let i = 0; i < 36; i++) {
+    adaptive.sample(100);
+  }
+  assert.equal(graphics.profileId, "low");
+  assert.equal(graphics.reasons[0].reason.includes("frame-window"), true);
 });

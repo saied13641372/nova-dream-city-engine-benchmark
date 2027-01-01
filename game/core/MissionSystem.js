@@ -1,5 +1,3 @@
-import { catalog } from "./catalog.js";
-
 export class MissionSystem {
   constructor(state, economy, inventory, bus) {
     this.state = state; this.economy = economy; this.inventory = inventory; this.bus = bus;
@@ -36,7 +34,12 @@ export class MissionSystem {
   complete(definition) {
     const mission = this.state.missions[definition.id];
     if (!mission || mission.status === "complete" || mission.rewarded) return false;
-    if (!mission.progress || definition.steps.some(s => (mission.progress[s.type] || 0) < s.target)) return false;
+    if (!mission.progress) return false;
+    const complete = definition.steps.every(step => {
+      const progress = mission.progress[step.type] || 0;
+      return typeof step.target === "number" ? progress >= step.target : progress >= 1;
+    });
+    if (!complete) return false;
     mission.status = "complete";
     mission.rewarded = true;
     if (definition.reward.coins) this.economy.credit(definition.reward.coins, `mission:${definition.id}`);

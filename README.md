@@ -85,6 +85,13 @@ UI and engine-neutral gameplay state:
 Run `npm test` for the dependency-free unit checks, or `npm run serve` to serve the
 repository locally. No engine purchase or paid API is used.
 
+## Part 3 status
+
+Three graphics profiles and a bounded adaptive frame manager are implemented in
+`game/core/GraphicsSystem.js`. District and release metrics are documented honestly in
+`docs/PART3_ACCEPTANCE_REPORT_FA.md`; run `npm run metrics` for local file-size measurements.
+Real browser, WebGL, device FPS, memory, battery and thermal measurements remain untested.
+
 ## Key documents
 
 | Document | Content |

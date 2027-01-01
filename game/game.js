@@ -186,6 +186,18 @@ function renderLiving(root) {
 
 document.getElementById("close-panel").onclick=()=>document.getElementById("panel").classList.remove("open");
 document.querySelectorAll("[data-panel]").forEach(button=>button.onclick=()=>openPanel(button.dataset.panel));
+document.querySelectorAll("[data-profile]").forEach(button=>button.onclick=()=>{
+  const profile=button.dataset.profile;
+  if(game.graphics.setProfile(profile,"manual")) {
+    engines.setProfile(profile);
+    scheduleSave();
+  }
+  syncGraphicsButtons();
+  setStatus(`پروفایل گرافیک: ${game.graphics.profile().labelFa}`);
+});
+function syncGraphicsButtons() {
+  document.querySelectorAll("[data-profile]").forEach(button=>button.classList.toggle("active",button.dataset.profile===game.graphics.profileId));
+}
 document.getElementById("engine-menu").onclick=()=>{
   const choice=prompt("موتور را انتخاب کنید:\n1 = Babylon.js\n2 = PlayCanvas\n3 = Wonderland", activeEngine==="babylon"?"1":activeEngine==="playcanvas"?"2":"3");
   const id=choice==="2"?"playcanvas":choice==="3"?"wonderland":"babylon";
@@ -236,5 +248,19 @@ game.bus.on("vehicleOwned",()=>scheduleSave());
 game.bus.on("animalAdopted",()=>scheduleSave());
 
 formatCurrency();
+syncGraphicsButtons();
+engines.setProfile(game.graphics.profileId);
 game.missions.start("welcome");
 startEngine(activeEngine);
+
+let adaptiveLastFrame = performance.now();
+function adaptiveFrameMonitor(now) {
+  const frameMs = Math.min(250, now - adaptiveLastFrame);
+  adaptiveLastFrame = now;
+  if (frameMs > 0) {
+    const result = game.adaptiveGraphics.sample(frameMs);
+    if (result && result.profileId !== game.graphics.profileId) syncGraphicsButtons();
+  }
+  requestAnimationFrame(adaptiveFrameMonitor);
+}
+requestAnimationFrame(adaptiveFrameMonitor);

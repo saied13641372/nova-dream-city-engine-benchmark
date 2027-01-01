@@ -111,7 +111,11 @@ export class DistrictSystem {
   constructor(state, bus) {
     this.state = state; this.bus = bus;
     this.manifests = new Map([
-      ["founders", { id: "founders", nameFa: "محله بنیان‌گذاران", bounds: { x: [-128,128], z: [-100,100] }, plotCount: 48, assets: "../../shared-assets/models/dream-city.glb" }],
+      ["founders", { id: "founders", nameFa: "محله بنیان‌گذاران", bounds: { x: [-128,128], z: [-100,100] }, plotCount: 48, assets: "../../shared-assets/models/dream-city.glb", cache: ["../../shared-assets/scene.json"], loadBudgetMB: 12, streaming: "active" }],
+      ["garden", { id: "garden", nameFa: "محله باغ و زندگی", bounds: { x: [-384,-128], z: [-100,100] }, plotCount: 24, assets: null, cache: [], loadBudgetMB: 8, streaming: "planned" }],
+      ["learning", { id: "learning", nameFa: "محله یادگیری", bounds: { x: [-128,128], z: [-356,-100] }, plotCount: 24, assets: null, cache: [], loadBudgetMB: 8, streaming: "planned" }],
+      ["nature", { id: "nature", nameFa: "پارک طبیعی", bounds: { x: [-384,-128], z: [100,356] }, plotCount: 24, assets: null, cache: [], loadBudgetMB: 8, streaming: "planned" }],
+      ["mystery", { id: "mystery", nameFa: "حومه اسرارآمیز", bounds: { x: [128,384], z: [-100,100] }, plotCount: 16, assets: null, cache: [], loadBudgetMB: 8, streaming: "planned" }],
     ]);
   }
   active() { return this.state.activeDistrictId; }
