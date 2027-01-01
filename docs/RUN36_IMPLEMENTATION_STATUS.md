@@ -15,11 +15,12 @@
 - Kept Wonderland in the selector and test route, with an explicit missing-editor-runtime
   message rather than a fake scene.
 - Added root `service-worker.js`; it precaches the game shell and stores selected runtime,
-  scene and GLB assets on demand in one versioned cache.
+  scene and same-origin benchmark model assets on demand in a versioned cache. RUN-37's
+  game renderer generates the 48-plot city from source rather than loading the benchmark GLB.
 - Expanded `game/` with load/error recovery, connectivity state, engine selection,
   diagnostics, sensitivity settings, camera gestures and lifecycle pause/resume hooks.
-- Added source-only Android WebView shell under `android-shell/`; an asset-staging task
-  bundles only the independent game/runtime/required shared content.
+- Added source-only Android WebView shell under `android-shell/`; its current staging task
+  bundles the independent game, selected runtimes, and required scene spec (not the unused GLB).
 - Added `game/engine-demo.html` for distinct engine selection URLs.
 - Hardened local save validation and HTML rendering of save-derived identifiers.
 - Added the four RUN-36 documents and refreshed raw file-size metrics.

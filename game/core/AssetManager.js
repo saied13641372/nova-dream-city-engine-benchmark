@@ -1,5 +1,5 @@
 export class AssetManager extends EventTarget {
-  constructor({ cacheName = "nova-dream-city-web-v1", cacheStorage = globalThis.caches, fetcher = globalThis.fetch } = {}) {
+  constructor({ cacheName = "nova-dream-city-web-v2", cacheStorage = globalThis.caches, fetcher = globalThis.fetch } = {}) {
     super();
     this.cacheName = cacheName;
     this.cacheStorage = cacheStorage;

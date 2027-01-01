@@ -50,6 +50,12 @@ export class EngineAdapter {
   setCamera(_camera) { throw new Error(`${this.id}: setCamera is not implemented`); }
   interact(_target) { throw new Error(`${this.id}: interact is not implemented`); }
   setProfile(_profile) { throw new Error(`${this.id}: setProfile is not implemented`); }
+  moveTo(_target) { return false; }
+  enterProperty(_property) { return false; }
+  leaveProperty() { return false; }
+  previewStructure(_kind, _plotId, _rotation) { return false; }
+  clearPreview() {}
+  placeStructure(_structure) { return false; }
   pause() { this.state = "paused"; }
   resume() { if (this.state === "paused") this.state = "running"; }
   async cleanup() {}

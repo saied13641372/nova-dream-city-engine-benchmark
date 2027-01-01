@@ -11,8 +11,7 @@ export class WonderlandAdapter extends EngineAdapter {
 
   setCamera() { return false; }
   interact(target = "founders") {
-    this.game.recordInteraction("district", 1, { district: target });
-    return { ok: true, target, renderer: false };
+    return { ok: false, target, renderer: false, reason: "runtime-unavailable" };
   }
-  setProfile(profile) { return Boolean(this.game.graphics.profile() && profile); }
+  setProfile() { return false; }
 }

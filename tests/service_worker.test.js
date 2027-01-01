@@ -35,6 +35,9 @@ test("service worker precache follows its local deployment scope", async () => {
   await install;
   assert.ok(added.includes("https://appassets.androidplatform.net/assets/game/index.html"));
   assert.ok(added.includes("https://appassets.androidplatform.net/assets/game/engine-demo.html"));
+  assert.ok(added.includes("https://appassets.androidplatform.net/assets/game/core/CityWorld.js"));
+  assert.ok(added.includes("https://appassets.androidplatform.net/assets/game/engine/BabylonCityBuilder.js"));
+  assert.ok(added.includes("https://appassets.androidplatform.net/assets/game/engine/PlayCanvasCityBuilder.js"));
 });
 
 test("service worker ignores requests outside the same-origin game allowlist", () => {

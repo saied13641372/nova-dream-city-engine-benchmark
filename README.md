@@ -19,10 +19,12 @@ The preserved RUN-28/RUN-30/RUN-31 benchmark compares three web 3D engines on
 Nothing in this project is to be merged, copied, or connected to Korosh Nova, Nora,
 Private Teacher, or any other repository.
 
-**Current status:** independent web-game foundation and engine integration prototype.
-No final production engine is selected, no complete city-building game exists, and the
-current GLB is a small benchmark scene. No APK/AAB, EAS build, deployment, or publishing
-has been performed or authorized.
+**Current status:** independent web-game prototype, including a procedurally generated
+48-plot Founders District and connected local gameplay systems. It is not a complete
+production game. The benchmark GLB remains a small separate test asset. Babylon.js and
+PlayCanvas game renderers have source implementations but were not browser-verified;
+Wonderland remains blocked on a legitimate Editor export. No final engine is selected.
+No APK/AAB, EAS build, deployment, or publishing has been performed or authorized.
 
 ## The shared scene (one asset package, all engines)
 
@@ -77,10 +79,10 @@ The dependency-free gameplay implementation is available at
 `http://127.0.0.1:8931/game/index.html`. It uses a shared Persian, RTL, mobile-first
 UI and engine-neutral gameplay state:
 
-- `game/core/` — inventory, economy, construction, housing, vehicles, animals,
-  districts, missions, rewards, event and save/load systems.
-- `game/engine/` — Babylon.js and PlayCanvas runtime adapters plus an honest
-  Wonderland adapter that reports an unavailable editor-built runtime.
+- `game/core/` — shared 8×6 plot map, nine location definitions, inventory, local economy,
+  staged construction, starter home, vehicles, pets, missions, progression and save/load.
+- `game/engine/` — separate Babylon.js and PlayCanvas procedural city builders plus an
+  honest Wonderland adapter that reports its unavailable Editor-built runtime.
 - `game/engine-demo.html` — direct candidate test routes.
 - `android-shell/` — independent WebView source scaffold; no Android build has been run.
 - `tests/` — Node.js automated checks for save data and gameplay transitions.
@@ -95,11 +97,16 @@ Three graphics profiles and a bounded adaptive frame manager are implemented in
 `docs/PART3_ACCEPTANCE_REPORT_FA.md`; run `npm run metrics` for local file-size measurements.
 Real browser, WebGL, device FPS, memory, battery and thermal measurements remain untested.
 
-RUN-36 documents the actual scope and gaps in
+RUN-36 documents the architecture foundation; RUN-37 documents the playable prototype
+and its unimplemented/blocking areas. See
 [`RUN36_MASTER_SPEC_AUDIT.md`](./docs/RUN36_MASTER_SPEC_AUDIT.md),
 [`RUN36_WEB_ANDROID_ARCHITECTURE.md`](./docs/RUN36_WEB_ANDROID_ARCHITECTURE.md),
-[`RUN36_ENGINE_INTEGRATION.md`](./docs/RUN36_ENGINE_INTEGRATION.md), and
-[`RUN36_IMPLEMENTATION_STATUS.md`](./docs/RUN36_IMPLEMENTATION_STATUS.md).
+[`RUN36_ENGINE_INTEGRATION.md`](./docs/RUN36_ENGINE_INTEGRATION.md),
+[`RUN36_IMPLEMENTATION_STATUS.md`](./docs/RUN36_IMPLEMENTATION_STATUS.md),
+[`RUN37_GAMEPLAY_COMPLETION_REPORT.md`](./docs/RUN37_GAMEPLAY_COMPLETION_REPORT.md),
+[`RUN37_TEST_RESULTS.md`](./docs/RUN37_TEST_RESULTS.md),
+[`RUN37_REMAINING_BLOCKERS.md`](./docs/RUN37_REMAINING_BLOCKERS.md), and
+[`RUN37_ANDROID_WEB_INTEGRATION.md`](./docs/RUN37_ANDROID_WEB_INTEGRATION.md).
 
 ## Key documents
 

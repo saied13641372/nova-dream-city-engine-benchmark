@@ -1,7 +1,7 @@
 import { EngineAdapter } from "./EngineAdapter.js";
+import { PlayCanvasCityBuilder } from "./PlayCanvasCityBuilder.js";
 
 const SCENE_URL = new URL("../../shared-assets/scene.json", import.meta.url).href;
-const GLB_URL = new URL("../../shared-assets/models/dream-city.glb", import.meta.url).href;
 
 export class PlayCanvasAdapter extends EngineAdapter {
   constructor(canvas, game, assets, onProgress) {
@@ -22,21 +22,7 @@ export class PlayCanvasAdapter extends EngineAdapter {
     this.app.setCanvasResolution(P.RESOLUTION_AUTO);
     this.onProgress({ stage: "scene", message: "بارگذاری مشخصات صحنه" });
     this.spec = await this.assets.json(SCENE_URL);
-    await this.assets.response(GLB_URL);
-
-    const asset = await new Promise((resolve, reject) => {
-      const model = new P.Asset("dream-city", "container", { url: GLB_URL });
-      this.app.assets.add(model);
-      model.on("progress", (loaded, total) => {
-        this.onProgress({ stage: "assets", message: "بارگذاری مدل شهر", loaded, total });
-      });
-      model.on("load", () => resolve(model));
-      model.on("error", error => reject(new Error(`PlayCanvas GLB load failed: ${error || GLB_URL}`)));
-      this.app.assets.load(model);
-    });
-
-    this.city = asset.resource.instantiateRenderEntity();
-    this.app.root.addChild(this.city);
+    this.app.scene.ambientLight = new P.Color(...this.spec.ambient.hemisphere.sky);
     const sun = new P.Entity("sun");
     sun.addComponent("light", {
       type: "directional",
@@ -60,15 +46,24 @@ export class PlayCanvasAdapter extends EngineAdapter {
     });
     const orbit = this.spec.cameras.orbit_initial;
     const offset = new P.Vec3(...orbit.position);
-    const target = new P.Vec3(...orbit.target);
+    const target = new P.Vec3(this.game.state.worldPosition.x, 0, this.game.state.worldPosition.z);
+    offset.sub(new P.Vec3(...orbit.target));
     this.orbitTarget = target;
-    this.orbitRadius = offset.distance(target);
-    this.orbitAlpha = Math.atan2(offset.x - target.x, offset.z - target.z);
-    this.orbitBeta = Math.acos((offset.y - target.y) / this.orbitRadius);
-    camera.setPosition(offset);
+    this.orbitRadius = offset.length();
+    this.orbitAlpha = Math.atan2(offset.x, offset.z);
+    this.orbitBeta = Math.acos(offset.y / this.orbitRadius);
+    camera.setPosition(target.clone().add(offset));
     camera.lookAt(target);
     this.app.root.addChild(camera);
     this.camera = camera;
+    this.cityBuilder = new PlayCanvasCityBuilder(this.app, P, this.game);
+    this.cityBuilder.camera = this.camera;
+    this.cityBuilder.orbitTarget = this.orbitTarget;
+    this.onProgress({ stage: "assets", message: "ساخت محلهٔ مشترک", loaded: 0, total: 1 });
+    this.cityBuilder.initialize();
+    const activeProperty = this.game.state.properties.find(property => property.id === this.game.state.activePropertyId);
+    if (activeProperty) this.cityBuilder.enterProperty(activeProperty);
+    this.onProgress({ stage: "assets", message: "محلهٔ ۴۸ قطعه‌ای آماده شد", loaded: 1, total: 1 });
 
     this.pointers = new Map();
     this.canvas.addEventListener("pointerdown", this.pointerDown = event => {
@@ -128,20 +123,34 @@ export class PlayCanvasAdapter extends EngineAdapter {
 
   move(direction) {
     if (!this.camera) return;
-    const position = this.camera.getPosition();
-    const step = (this.spec?.cameras.walk_initial.speed || 5) * .03 * (this.game.state.settings.sensitivity || 1);
-    if (direction === "forward") position.z -= step;
-    if (direction === "back") position.z += step;
-    if (direction === "left") position.x -= step;
-    if (direction === "right") position.x += step;
-    this.camera.setPosition(position);
-    this.game.state.worldPosition = { x: position.x, y: position.y, z: position.z };
+    const candidate = this.orbitTarget.clone();
+    const step = (this.spec?.cameras.walk_initial.speed || 5) * .08 * (this.game.state.settings.sensitivity || 1);
+    if (direction === "forward") candidate.z -= step;
+    if (direction === "back") candidate.z += step;
+    if (direction === "left") candidate.x -= step;
+    if (direction === "right") candidate.x += step;
+    candidate.x = Math.max(-116, Math.min(116, candidate.x));
+    candidate.z = Math.max(-86, Math.min(86, candidate.z));
+    if (this.game.city.isBlocked(candidate.x, candidate.z)) return;
+    const delta = candidate.clone().sub(this.orbitTarget);
+    this.orbitTarget.copy(candidate);
+    this.camera.setPosition(this.camera.getPosition().add(delta));
+    this.camera.lookAt(this.orbitTarget);
+    this.cityBuilder.setPlayerPosition(candidate);
+    this.game.state.worldPosition = { x: candidate.x, y: 1.7, z: candidate.z };
   }
 
   interact(target = "founders") {
     this.game.recordInteraction("district", 1, { district: target });
     return { ok: true, target };
   }
+
+  moveTo(target) { return this.cityBuilder?.moveTo(target) || false; }
+  enterProperty(property) { return this.cityBuilder?.enterProperty(property) || false; }
+  leaveProperty() { return this.cityBuilder?.leaveProperty() || false; }
+  previewStructure(kind, plotId, rotation) { return this.cityBuilder?.previewStructure(kind, plotId, rotation) || false; }
+  clearPreview() { this.cityBuilder?.clearPreview(); }
+  placeStructure(structure) { this.cityBuilder?.placeStructure(structure); }
 
   setProfile(profile) {
     if (!this.app) return false;
@@ -165,6 +174,8 @@ export class PlayCanvasAdapter extends EngineAdapter {
   }
 
   async cleanup() {
+    this.cityBuilder?.cleanup();
+    this.cityBuilder = null;
     this.canvas.removeEventListener("pointerdown", this.pointerDown);
     this.canvas.removeEventListener("pointermove", this.pointerMove);
     this.canvas.removeEventListener("pointerup", this.pointerUp);

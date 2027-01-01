@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.5.0 — 2027-01-02 (RUN-37 Part 2 prototype)
+
+### Added
+- Shared 48-plot, 8×6 Founders District data with roads, boundaries, nine locations,
+  a starter home and separate procedural Babylon.js / PlayCanvas scene builders.
+- Local plot selection, construction previews/rotation, material consumption and timed
+  construction projects; property interiors/furniture, character colors, vehicles and pets.
+- Optional daily/weekly missions, one-time achievement rewards, progression unlocks and
+  persistent local transactions with idempotency keys and an explicitly unsent queue.
+- RUN-37 gameplay, test, blocker and Android/Web integration reports.
+
+### Notes
+- This is a partial, source-level game prototype, not a completed city game. No browser,
+  WebGL, Android emulator or Redmi A1 test was run; Wonderland still lacks an Editor export.
+- Local wallet entries are not server-authoritative. No online transaction/sync service,
+  Android package, deployment or engine selection was added.
+
 ## 1.4.0 — 2027-01-01 (RUN-36 Part 1)
 
 ### Added

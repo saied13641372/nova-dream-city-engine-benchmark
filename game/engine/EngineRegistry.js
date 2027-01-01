@@ -32,7 +32,15 @@ export class EngineRegistry {
     }
   }
   move(direction) { this.active?.move?.(direction); }
+  moveTo(target) { return this.active?.moveTo?.(target) || false; }
+  enterProperty(property) { return this.active?.enterProperty?.(property) || false; }
+  leaveProperty() { return this.active?.leaveProperty?.() || false; }
   interact() { this.active?.interact?.(); }
+  previewStructure(kind, plotId, rotation = 0) {
+    return this.active?.previewStructure?.(kind, plotId, rotation) || false;
+  }
+  clearPreview() { this.active?.clearPreview?.(); }
+  placeStructure(object) { this.active?.placeStructure?.(object); }
   setProfile(profile) { this.active?.setProfile?.(profile); }
   pause() { this.active?.pause?.(); }
   resume() { this.active?.resume?.(); }

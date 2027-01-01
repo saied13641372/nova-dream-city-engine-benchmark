@@ -1,7 +1,7 @@
 import { EngineAdapter } from "./EngineAdapter.js";
+import { BabylonCityBuilder } from "./BabylonCityBuilder.js";
 
 const SCENE_URL = new URL("../../shared-assets/scene.json", import.meta.url).href;
-const GLB_URL = new URL("../../shared-assets/models/dream-city.glb", import.meta.url).href;
 
 export class BabylonAdapter extends EngineAdapter {
   constructor(canvas, game, assets, onProgress) {
@@ -14,7 +14,6 @@ export class BabylonAdapter extends EngineAdapter {
   async initializeScene() {
     this.onProgress({ stage: "runtime", message: "بارگذاری Babylon.js" });
     await this.loadScript("../../engines/babylon/vendor/babylon.js");
-    await this.loadScript("../../engines/babylon/vendor/babylonjs.loaders.min.js");
     const B = globalThis.BABYLON;
     if (!B) throw new Error("Babylon.js 9.33.0 runtime is unavailable");
 
@@ -24,9 +23,19 @@ export class BabylonAdapter extends EngineAdapter {
     this.runtimeCapabilities(this.engine.webGLVersion >= 2);
     this.scene = new B.Scene(this.engine);
     this.scene.clearColor = B.Color4.FromHexString("#87a7d4ff");
-    this.camera = new B.FreeCamera("player", new B.Vector3(...this.spec.cameras.orbit_initial.position), this.scene);
-    this.camera.setTarget(new B.Vector3(...this.spec.cameras.orbit_initial.target));
+    const orbit = this.spec.cameras.orbit_initial;
+    const initial = new B.Vector3(...orbit.position);
+    const initialTarget = new B.Vector3(...orbit.target);
+    const offset = initial.subtract(initialTarget);
+    const player = this.game.state.worldPosition;
+    const target = new B.Vector3(player.x, 0, player.z);
+    this.camera = new B.ArcRotateCamera(
+      "player", Math.atan2(offset.x, offset.z), Math.acos(offset.y / offset.length()),
+      offset.length(), target, this.scene,
+    );
     this.camera.minZ = .1;
+    this.camera.lowerRadiusLimit = orbit.min_radius;
+    this.camera.upperRadiusLimit = orbit.max_radius;
     this.camera.attachControl(this.canvas, true);
 
     this.sun = new B.DirectionalLight("sun", new B.Vector3(...this.spec.sun.direction), this.scene);
@@ -35,14 +44,13 @@ export class BabylonAdapter extends EngineAdapter {
     const hemi = new B.HemisphericLight("hemi", new B.Vector3(0, 1, 0), this.scene);
     hemi.intensity = this.spec.ambient.hemisphere.intensity;
 
-    this.onProgress({ stage: "assets", message: "آماده‌سازی مدل مشترک", loaded: 0, total: 0 });
-    await this.assets.response(GLB_URL);
-    const imported = await B.SceneLoader.ImportMeshAsync(
-      "", GLB_URL, "", this.scene,
-      event => this.onProgress({ stage: "assets", message: "بارگذاری مدل شهر", loaded: event.loaded, total: event.total || 0 }),
-    );
-    this.meshes = imported.meshes;
-    for (const mesh of this.meshes) mesh.receiveShadows = true;
+    this.onProgress({ stage: "assets", message: "ساخت محلهٔ مشترک", loaded: 0, total: 1 });
+    this.cityBuilder = new BabylonCityBuilder(this.engine, this.scene, this.game, this.game.bus);
+    this.cityBuilder.initialize();
+    const activeProperty = this.game.state.properties.find(property => property.id === this.game.state.activePropertyId);
+    if (activeProperty) this.cityBuilder.enterProperty(activeProperty);
+    this.meshes = this.scene.meshes;
+    this.onProgress({ stage: "assets", message: "محلهٔ ۴۸ قطعه‌ای آماده شد", loaded: 1, total: 1 });
     this.scene.onBeforeRenderObservable.add(() => {
       const now = performance.now();
       if (this.lastFrameAt) {
@@ -66,13 +74,19 @@ export class BabylonAdapter extends EngineAdapter {
 
   move(direction) {
     if (!this.camera) return;
-    const step = (this.spec?.cameras.walk_initial.speed || 5) * .03 * (this.game.state.settings.sensitivity || 1);
-    if (direction === "forward") this.camera.position.z -= step;
-    if (direction === "back") this.camera.position.z += step;
-    if (direction === "left") this.camera.position.x -= step;
-    if (direction === "right") this.camera.position.x += step;
+    const target = this.camera.getTarget().clone();
+    const step = (this.spec?.cameras.walk_initial.speed || 5) * .08 * (this.game.state.settings.sensitivity || 1);
+    if (direction === "forward") target.z -= step;
+    if (direction === "back") target.z += step;
+    if (direction === "left") target.x -= step;
+    if (direction === "right") target.x += step;
+    target.x = Math.max(-116, Math.min(116, target.x));
+    target.z = Math.max(-86, Math.min(86, target.z));
+    if (this.game.city.isBlocked(target.x, target.z)) return;
+    this.camera.setTarget(target);
+    this.cityBuilder.setPlayerPosition(target);
     this.game.state.worldPosition = {
-      x: this.camera.position.x, y: this.camera.position.y, z: this.camera.position.z,
+      x: target.x, y: 1.7, z: target.z,
     };
   }
 
@@ -80,6 +94,13 @@ export class BabylonAdapter extends EngineAdapter {
     this.game.recordInteraction("district", 1, { district: target });
     return { ok: true, target };
   }
+
+  moveTo(target) { return this.cityBuilder?.moveTo(target) || false; }
+  enterProperty(property) { return this.cityBuilder?.enterProperty(property) || false; }
+  leaveProperty() { return this.cityBuilder?.leaveProperty() || false; }
+  previewStructure(kind, plotId, rotation) { return this.cityBuilder?.previewStructure(kind, plotId, rotation) || false; }
+  clearPreview() { this.cityBuilder?.clearPreview(); }
+  placeStructure(structure) { this.cityBuilder?.placeStructure(structure); }
 
   setProfile(profile) {
     if (!this.engine) return false;
@@ -130,6 +151,8 @@ export class BabylonAdapter extends EngineAdapter {
   }
 
   async cleanup() {
+    this.cityBuilder?.cleanup();
+    this.cityBuilder = null;
     this.pipeline?.dispose();
     this.shadowGenerator?.dispose();
     this.scene?.dispose();

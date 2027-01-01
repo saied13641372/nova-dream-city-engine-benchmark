@@ -5,7 +5,11 @@ import { BabylonAdapter } from "../game/engine/BabylonAdapter.js";
 import { PlayCanvasAdapter } from "../game/engine/PlayCanvasAdapter.js";
 import { WonderlandAdapter } from "../game/engine/WonderlandAdapter.js";
 
-const CONTRACT = ["start", "loadAsset", "setCamera", "interact", "setProfile", "pause", "resume", "diagnostics", "destroy"];
+const CONTRACT = [
+  "start", "loadAsset", "setCamera", "interact", "setProfile", "moveTo", "enterProperty", "leaveProperty",
+  "previewStructure", "clearPreview", "placeStructure", "pause", "resume",
+  "diagnostics", "destroy",
+];
 
 test("all engine candidates expose the same lifecycle contract", () => {
   for (const adapterClass of [BabylonAdapter, PlayCanvasAdapter, WonderlandAdapter]) {

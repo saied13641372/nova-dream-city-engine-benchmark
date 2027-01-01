@@ -12,6 +12,7 @@ let activeEngine = ["babylon", "playcanvas", "wonderland"].includes(requestedEng
 let saveTimer = 0;
 let adaptiveMonitorRunning = false;
 const movementIntervals = new Map();
+const vehicleIntervals = new Map();
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, character => ({
@@ -80,28 +81,67 @@ function openPanel(name) {
   if (name === "inventory") renderInventory(content);
   if (name === "missions") renderMissions(content);
   if (name === "living") renderLiving(content);
+  if (name === "map") renderMap(content);
+  if (name === "achievements") renderAchievements(content);
+  if (name === "character") renderCharacter(content);
   if (name === "settings") renderSettings(content);
 }
 
 function renderConstruction(root) {
-  root.innerHTML = `<h2>ساخت‌وساز</h2>${Object.entries(catalog.buildings).map(([id,s]) => `
-    <div class="card">
-      <strong>${s.nameFa}</strong>
-      <div>کیفیت ${s.quality} — هزینه: ${Object.entries(s.cost).map(([m,n])=>`${n} ${catalog.materials[m].nameFa}`).join("، ")}</div>
-      <button type="button" data-place="${id}">پیش‌نمایش و ساخت</button>
-    </div>`).join("")}
-    <h3>سازه‌های ساخته‌شده</h3>
+  const plots = game.city.plots().filter(plot => !plot.occupied);
+  const selected = plots.find(plot => plot.id === game.selectedPlotId) || plots[0];
+  if (selected) game.selectedPlotId = selected.id;
+  const preview = game.previewConstruction;
+  root.innerHTML = `<h2>ساخت‌وساز</h2>
+    <p>قطعهٔ خالی را انتخاب کن. مصالح با شروع پروژه مصرف می‌شوند.</p>
+    <label for="construction-plot">قطعه</label>
+    <select id="construction-plot">${plots.map(plot => `<option value="${plot.id}" ${plot.id === selected?.id ? "selected" : ""}>${plot.id}</option>`).join("")}</select>
+    ${Object.entries(catalog.buildings).map(([id,s]) => {
+      const unlocked = game.progression.unlocked(id);
+      return `<div class="card"><strong>${s.nameFa}</strong>
+        <div>کیفیت ${s.quality} — هزینه: ${Object.entries(s.cost).map(([m,n])=>`${n} ${catalog.materials[m].nameFa}`).join("، ")}</div>
+        <button type="button" data-preview="${id}" ${!unlocked || !selected ? "disabled" : ""}>پیش‌نمایش</button>
+        ${preview?.kind === id && preview.plotId === selected?.id ? `<button type="button" data-rotate>چرخش ۹۰ درجه</button><button type="button" data-confirm-build>تایید شروع ساخت</button>` : ""}
+      </div>`;
+    }).join("")}
+    <h3>پروژه‌ها و ساختمان‌ها</h3>
     ${game.state.construction.length ? game.state.construction.map(p=>`
       <div class="card">${escapeHtml(catalog.buildings[p.kind]?.nameFa || p.kind)} — سطح ${p.level}
-      <button type="button" data-upgrade="${escapeHtml(p.id)}">ارتقا</button>
+      ${p.status === "building" ? `<progress max="1" value="${p.progress || 0}"></progress><span>${Math.floor((p.progress || 0) * 100)}٪</span>` : "<span>تکمیل‌شده</span>"}
+      ${p.status === "complete" ? `<button type="button" data-upgrade="${escapeHtml(p.id)}">ارتقا</button>` : ""}
       <button type="button" data-remove="${escapeHtml(p.id)}">برداشتن</button></div>`).join("") : "<div class=\"card\">هنوز سازه‌ای ساخته نشده است.</div>"}`;
-  root.querySelectorAll("[data-place]").forEach(button => button.onclick = () => {
-    const kind = button.dataset.place;
-    const position = { x: 8 + game.state.construction.length * 6, y: 0, z: 6 };
-    const result = game.construction.place(kind, position);
+  root.querySelector("#construction-plot").onchange = event => {
+    game.selectedPlotId = event.target.value;
+    game.previewConstruction = null;
+    engines.clearPreview();
+    renderConstruction(root);
+  };
+  root.querySelectorAll("[data-preview]").forEach(button => button.onclick = () => {
+    const kind = button.dataset.preview;
+    const plot = plots.find(candidate => candidate.id === game.selectedPlotId);
+    const rotation = game.previewConstruction?.rotation || 0;
+    const result = game.construction.validate(kind, { x: plot.x, y: 0, z: plot.z }, rotation, plot.id);
+    if (!result.valid) { setStatus(result.reason); return; }
+    if (!engines.previewStructure(kind, plot.id, rotation)) {
+      setStatus("موتور صحنه برای پیش‌نمایش فعال نیست"); return;
+    }
+    game.previewConstruction = { kind, plotId: plot.id, rotation };
+    setStatus(`پیش‌نمایش ${catalog.buildings[kind].nameFa}`);
+    renderConstruction(root);
+  });
+  root.querySelector("[data-rotate]")?.addEventListener("click", () => {
+    game.previewConstruction.rotation = (game.previewConstruction.rotation + Math.PI / 2) % (Math.PI * 2);
+    engines.previewStructure(game.previewConstruction.kind, game.previewConstruction.plotId, game.previewConstruction.rotation);
+    setStatus("جهت سازه تغییر کرد");
+  });
+  root.querySelector("[data-confirm-build]")?.addEventListener("click", () => {
+    const { kind, plotId, rotation } = game.previewConstruction;
+    const plot = plots.find(candidate => candidate.id === plotId);
+    const result = game.construction.place(kind, { x: plot.x, y: 0, z: plot.z }, rotation, plotId);
     if (result.valid) {
-      game.recordInteraction("construction");
-      setStatus(`${catalog.buildings[kind].nameFa} ساخته شد`);
+      game.previewConstruction = null;
+      engines.clearPreview();
+      setStatus("ساخت آغاز شد؛ پیشرفت در شهر ذخیره می‌شود");
     } else setStatus(result.reason);
     scheduleSave(); formatCurrency(); renderConstruction(root);
   });
@@ -118,64 +158,117 @@ function renderConstruction(root) {
 }
 
 function renderHousing(root) {
-  root.innerHTML = `<h2>خانه و ملک</h2>${Object.entries(catalog.buildings).map(([id,s])=>`
-    <div class="card"><strong>${s.nameFa}</strong><div>${s.price} سکه — ${s.size}</div>
-    <button type="button" data-buy-property="${id}">خرید ملک</button></div>`).join("")}
+  root.innerHTML = `<h2>خانه و ملک</h2>${Object.entries(catalog.buildings).map(([id,s])=>{
+    const unlocked = game.progression.unlocked(id);
+    const owned = game.state.properties.some(property=>property.type===id);
+    return `<div class="card"><strong>${s.nameFa}</strong><div>${s.price} سکه — ${s.size}</div>
+    <button type="button" data-buy-property="${id}" ${!unlocked || owned ? "disabled" : ""}>${!unlocked?"با پیشرفت باز می‌شود":owned?"در مالکیت شما":"خرید ملک"}</button></div>`;
+  }).join("")}
     <h3>ملک‌های من</h3>${game.state.properties.length ? game.state.properties.map(p=>`
-      <div class="card">${escapeHtml(catalog.buildings[p.type]?.nameFa || p.type)}
+      <div class="card">${escapeHtml(catalog.buildings[p.type]?.nameFa || p.type)} — سطح ${p.level}
       <button type="button" data-enter="${escapeHtml(p.id)}">ورود</button>
-      <button type="button" data-leave="${escapeHtml(p.id)}">خروج</button></div>`).join("") : "<div class=\"card\">هنوز ملکی در مالکیت شما نیست.</div>"}`;
+      ${p.interiorDoorOpen ? `<button type="button" data-upgrade-property="${escapeHtml(p.id)}">ارتقای خانه</button>
+      ${Object.entries(game.state.furniture).filter(([,quantity])=>quantity>0).map(([id])=>`<button type="button" data-furnish="${escapeHtml(p.id)}:${id}">چیدن ${escapeHtml(catalog.furniture[id]?.nameFa||id)}</button>`).join("")}
+      <button type="button" data-leave="${escapeHtml(p.id)}">خروج</button>` : ""}</div>`).join("") : "<div class=\"card\">هنوز ملکی در مالکیت شما نیست.</div>"}`;
   root.querySelectorAll("[data-buy-property]").forEach(button => button.onclick=()=>{
     const result=game.properties.buy(button.dataset.buyProperty);
-    setStatus(result.ok?"ملک خریداری شد":result.reason);
+    setStatus(result.ok?"ملک به‌صورت محلی ثبت شد":result.reason);
     scheduleSave(); formatCurrency(); renderHousing(root);
   });
   root.querySelectorAll("[data-enter]").forEach(button=>button.onclick=()=>{
+    const property=game.state.properties.find(item=>item.id===button.dataset.enter);
     game.properties.enter(button.dataset.enter);
-    setStatus("وارد ملک شدی");
+    engines.moveTo(game.state.worldPosition);
+    engines.enterProperty(property);
+    setStatus("وارد خانه شدی؛ از گزینه‌های چیدمان استفاده کن");
+    scheduleSave(); renderHousing(root);
   });
   root.querySelectorAll("[data-leave]").forEach(button=>button.onclick=()=>{
     game.properties.leave(button.dataset.leave);
+    engines.leaveProperty();
+    engines.moveTo(game.state.worldPosition);
     setStatus("از ملک خارج شدی");
+    scheduleSave(); renderHousing(root);
+  });
+  root.querySelectorAll("[data-upgrade-property]").forEach(button=>button.onclick=()=>{
+    const result=game.properties.upgrade(button.dataset.upgrade);
+    setStatus(result.ok?"خانه ارتقا یافت":result.reason);
+    scheduleSave(); formatCurrency(); renderHousing(root);
+  });
+  root.querySelectorAll("[data-furnish]").forEach(button=>button.onclick=()=>{
+    const [propertyId,furnitureId]=button.dataset.furnish.split(":");
+    const property=game.state.properties.find(item=>item.id===propertyId);
+    const placed=Object.keys(property.furniture).length;
+    const result=game.properties.placeFurniture(propertyId,furnitureId,{x:(placed%3-1)*2,y:.4,z:(Math.floor(placed/3)%3-1)*2});
+    setStatus(result?"وسیله در خانه چیده شد":"چیدمان ممکن نیست");
+    scheduleSave(); renderHousing(root);
   });
 }
 
 function renderShop(root) {
-  root.innerHTML = `<h2>فروشگاه</h2>
+  root.innerHTML = `<h2>فروشگاه مجازی</h2>
+    <p>خرید و فروش به صورت محلی در دستگاه ثبت می‌شود؛ تراکنش سروری یا خرید پول واقعی وجود ندارد.</p>
     <h3>مواد و وسایل</h3>${catalog.shops.materials.map(id=>{
       const s=catalog.materials[id];
       return `<div class="card">${s.icon} ${s.nameFa} — ${s.price||25} سکه
+      <p>${escapeHtml(s.descriptionFa)}</p>
       <button type="button" data-buy-material="${id}">خرید</button>
       <button type="button" data-sell-material="${id}">فروش</button></div>`;
     }).join("")}
     <h3>اثاثیه</h3>${catalog.shops.furniture.map(id=>{
       const s=catalog.furniture[id];
       return `<div class="card">${s.nameFa} — ${s.price} سکه
-      <button type="button" data-buy-furniture="${id}">خرید</button></div>`;
+      <p>${escapeHtml(s.descriptionFa)}</p>
+      <button type="button" data-buy-furniture="${id}">خرید</button>
+      <button type="button" data-sell-furniture="${id}">فروش</button></div>`;
     }).join("")}
-    <h3>وسایل نقلیه</h3>${Object.entries(catalog.vehicles).map(([id,s])=>`
+    <h3>وسایل نقلیه و ماشین‌آلات</h3>${Object.entries(catalog.vehicles).map(([id,s])=>`
       <div class="card">${s.nameFa} — ${s.price} سکه
-      <button type="button" data-buy-vehicle="${id}">خرید</button></div>`).join("")}`;
+      <p>${escapeHtml(s.descriptionFa)}</p>
+      <button type="button" data-buy-vehicle="${id}" ${s.unlock&&!game.progression.unlocked(s.unlock)?"disabled":""}>${s.unlock&&!game.progression.unlocked(s.unlock)?"با پیشرفت باز می‌شود":"خرید محلی"}</button></div>`).join("")}
+    <h3>وسایل مراقبت از حیوان</h3><div class="card">غذا — ${catalog.materials.food.price} سکه
+      <button type="button" data-buy-food>خرید محلی</button></div>
+    <h3>حیوانات خانگی</h3>${Object.entries(catalog.animals).map(([id,s])=>`
+      <div class="card">${s.nameFa} — ${s.price} سکه
+      <p>${escapeHtml(s.descriptionFa)}</p>
+      <button type="button" data-adopt-shop-pet="${id}" ${s.unlock&&!game.progression.unlocked(s.unlock)?"disabled":""}>${s.unlock&&!game.progression.unlocked(s.unlock)?"با پیشرفت باز می‌شود":"پذیرش محلی"}</button></div>`).join("")}`;
   root.querySelectorAll("[data-buy-material]").forEach(button=>button.onclick=()=>{
     const r=game.economy.buy(button.dataset.buyMaterial,"material");
-    setStatus(r.ok?"خرید انجام شد":r.reason);
+    setStatus(r.ok?"خرید محلی ثبت شد؛ تایید سروری در این نسخه وجود ندارد":r.reason);
     if(r.ok) game.recordInteraction("purchase");
     scheduleSave();formatCurrency();renderShop(root);
   });
   root.querySelectorAll("[data-sell-material]").forEach(button=>button.onclick=()=>{
     const r=game.economy.sell(button.dataset.sellMaterial,"material");
-    setStatus(r.ok?`${r.amount} سکه دریافت شد`:r.reason);
+    setStatus(r.ok?`${r.amount} سکه به صورت محلی ثبت شد`:r.reason);
     scheduleSave();formatCurrency();renderShop(root);
   });
   root.querySelectorAll("[data-buy-furniture]").forEach(button=>button.onclick=()=>{
     const r=game.economy.buy(button.dataset.buyFurniture,"furniture");
-    setStatus(r.ok?"اثاثیه خریداری شد":r.reason);
+    setStatus(r.ok?"خرید محلی ثبت شد؛ تایید سروری در این نسخه وجود ندارد":r.reason);
     if(r.ok) game.recordInteraction("purchase");
+    scheduleSave();formatCurrency();renderShop(root);
+  });
+  root.querySelectorAll("[data-sell-furniture]").forEach(button=>button.onclick=()=>{
+    const r=game.economy.sell(button.dataset.sellFurniture,"furniture");
+    setStatus(r.ok?`${r.amount} سکه به صورت محلی ثبت شد`:r.reason);
     scheduleSave();formatCurrency();renderShop(root);
   });
   root.querySelectorAll("[data-buy-vehicle]").forEach(button=>button.onclick=()=>{
     const r=game.vehicles.buy(button.dataset.buyVehicle);
-    setStatus(r.ok?"خودروی جدید به مالکیت شما آمد":r.reason);
+    setStatus(r.ok?"وسیلهٔ نقلیه به صورت محلی ثبت شد؛ تایید سروری در این نسخه وجود ندارد":r.reason);
+    scheduleSave();formatCurrency();renderShop(root);
+  });
+  root.querySelector("[data-buy-food]").onclick=()=>{
+    const r=game.economy.buy("food","material");
+    setStatus(r.ok?"غذا به صورت محلی خریداری شد":r.reason);
+    if(r.ok) game.recordInteraction("purchase");
+    scheduleSave();formatCurrency();renderShop(root);
+  };
+  root.querySelectorAll("[data-adopt-shop-pet]").forEach(button=>button.onclick=()=>{
+    const result=game.animals.adopt(button.dataset.adoptShopPet);
+    setStatus(result.ok?"حیوان به‌صورت محلی پذیرفته شد":result.reason);
+    if(result.ok) startAnimalTicker();
     scheduleSave();formatCurrency();renderShop(root);
   });
 }
@@ -183,36 +276,116 @@ function renderShop(root) {
 function renderInventory(root) {
   root.innerHTML=`<h2>کوله‌پشتی و مواد</h2>${Object.entries(game.state.inventory).map(([id,v])=>{
     const s=catalog.materials[id]; return s?`<div class="card">${s.icon} ${s.nameFa} — ${v.quantity}</div>`:"";
-  }).join("")}${Object.entries(game.state.furniture).map(([id,n])=>n?`<div class="card">${escapeHtml(catalog.furniture[id]?.nameFa||id)} — ${n}</div>`:"").join("")}`;
+  }).join("")}${Object.entries(game.state.furniture).map(([id,n])=>n?`<div class="card">${escapeHtml(catalog.furniture[id]?.nameFa||id)} — ${n}</div>`:"").join("")}
+    <h3>تراکنش‌های محلی</h3><p>این نسخه سرور اقتصادی ندارد؛ این سوابق فقط روی همین دستگاه ذخیره می‌شوند.</p>
+    <p>در انتظار همگام‌سازی: ${game.state.pendingTransactions?.length || 0} — همگام‌سازی هنوز فعال نیست.</p>
+    ${[...game.state.transactions].reverse().slice(0,20).map(transaction=>`<div class="card">${escapeHtml(transaction.type)} — ${transaction.amount.toLocaleString("fa-IR")} سکه — محلی / ارسال‌نشده</div>`).join("") || "<div class=\"card\">تراکنشی ثبت نشده است.</div>"}`;
 }
 
 function renderMissions(root) {
-  root.innerHTML=`<h2>ماموریت‌ها</h2>${game.missions.definitions().map(m=>{
+  root.innerHTML=`<h2>ماموریت‌ها و فعالیت‌های اختیاری</h2>
+  <p>فعالیت‌های روزانه اختیاری هستند؛ با از دست دادن روزها هیچ جایزه یا پیشرفتی حذف نمی‌شود.</p>
+  ${game.missions.definitions().map(m=>{
     const state=game.state.missions[m.id];
-    return `<div class="card"><strong>${m.title}</strong><div>${state?.status==="complete"?"تکمیل‌شده":state?"در حال انجام":"بدون وضعیت"}</div>
-    ${!state?`<button type="button" data-start-mission="${m.id}">شروع</button>`:""}</div>`;
+    return `<div class="card"><strong>${m.title}</strong><div>${state?.status==="complete"?"تکمیل‌شده":state?.status==="reward-ready"?"جایزه آمادهٔ دریافت":state?"در حال انجام":"شروع‌نشده"}</div>
+    ${state?.status==="reward-ready"?`<button type="button" data-claim-mission="${m.id}">دریافت جایزه</button>`:""}
+    ${!state?`<button type="button" data-start-mission="${m.id}">شروع اختیاری</button>`:""}</div>`;
   }).join("")}`;
   root.querySelectorAll("[data-start-mission]").forEach(button=>button.onclick=()=>{
     game.missions.start(button.dataset.startMission);
     scheduleSave();renderMissions(root);
   });
+  root.querySelectorAll("[data-claim-mission]").forEach(button=>button.onclick=()=>{
+    setStatus(game.missions.claim(button.dataset.claimMission)?"جایزه دریافت شد":"برای جایزه فضای موجودی را خالی کن");
+    scheduleSave();formatCurrency();renderMissions(root);
+  });
+}
+
+function visitLocation(id) {
+  if(game.state.activePropertyId && id!=="starter-home") {
+    game.properties.leave(game.state.activePropertyId);
+    engines.leaveProperty();
+  }
+  const result = game.city.visit(id);
+  if (!result.ok) { setStatus(result.reason); return; }
+  engines.moveTo(result.location.entrance);
+  if(result.location.action==="home") {
+    const home=game.state.properties.find(property=>property.isStarter);
+    if(home) {
+      game.properties.enter(home.id);
+      engines.enterProperty(home);
+    }
+  }
+  game.recordInteraction("exploration", 1, { locationId: id });
+  scheduleSave();
+  const panelByAction = {
+    home: "housing", lesson: "missions", journal: "achievements", activity: "missions",
+    pets: "living", shop: "shop", achievements: "achievements", missions: "missions",
+  };
+  if (panelByAction[result.location.action]) openPanel(panelByAction[result.location.action]);
+  setStatus(result.firstVisit ? `مکان کشف شد: ${result.location.titleFa}` : `بازدید: ${result.location.titleFa}`);
+}
+
+function renderMap(root) {
+  root.innerHTML = `<h2>نقشهٔ محلهٔ بنیان‌گذاران</h2>
+    <p>۴۸ قطعه، ۵ مسیر اصلی و ۹ مکان تعاملی. مکان تازه: ${game.state.discoveredLandmarks.length} از ۹</p>
+    ${game.city.plots().map(plot=>`<span class="plot-chip ${plot.occupied?"occupied":""}">${plot.id}</span>`).join("")}
+    ${game.city.locations().map(location=>`
+      <div class="card"><strong>${escapeHtml(location.titleFa)}</strong>
+      <span>${game.state.discoveredLandmarks.includes(location.id)?"کشف‌شده":"کشف‌نشده"}</span>
+      <button type="button" data-location="${escapeHtml(location.id)}">رفتن و تعامل</button></div>`).join("")}`;
+  root.querySelectorAll("[data-location]").forEach(button=>button.onclick=()=>visitLocation(button.dataset.location));
+}
+
+function renderAchievements(root) {
+  const definitions = game.progression.achievements;
+  root.innerHTML = `<h2>تالار دستاوردها</h2>
+    <div class="card">سطح ${game.state.progression.level} — ${game.state.progression.xp} امتیاز تجربه</div>
+    <p>ماموریت‌های کامل‌شده: ${game.state.progression.completedMissions}</p>
+    ${definitions.map(item=>`<div class="card"><strong>${escapeHtml(item.titleFa)}</strong>
+      <span>${game.state.achievements.includes(item.id)?"دریافت‌شده":"قفل"}</span>
+      <div>بازکردن: ${item.unlocks.join("، ")}</div></div>`).join("")}
+    <p>محتوای بازشده: ${game.state.unlocked.map(escapeHtml).join("، ")}</p>`;
+}
+
+function renderCharacter(root) {
+  root.innerHTML = `<h2>ظاهر شخصیت</h2><p>رنگ لباس در آواتار سه‌بعدی اعمال می‌شود.</p>
+    ${Object.entries(game.character.options()).map(([id,outfit])=>`
+      <button type="button" data-outfit="${id}" ${outfit.unlock&&!game.progression.unlocked(outfit.unlock)?"disabled":""}>
+        ${escapeHtml(outfit.titleFa)} ${game.state.character.outfitId===id?"✓":""}</button>`).join("")}`;
+  root.querySelectorAll("[data-outfit]").forEach(button=>button.onclick=()=>{
+    const result=game.character.setOutfit(button.dataset.outfit);
+    setStatus(result.ok?"لباس شخصیت تغییر کرد":result.reason);
+    scheduleSave();renderCharacter(root);
+  });
 }
 
 function renderLiving(root) {
+  game.animals.update();
   root.innerHTML = `<h2>وسایل نقلیه و حیوانات</h2>
     <h3>وسایل نقلیه من</h3>${game.state.vehicles.length ? game.state.vehicles.map(v=>{
       const spec=catalog.vehicles[v.type];
       return `<div class="card">${escapeHtml(spec?.nameFa||v.type)} — ${v.entered?"داخل خودرو":"پارک‌شده"}
       <button type="button" data-enter-vehicle="${escapeHtml(v.id)}">ورود</button>
-      <button type="button" data-exit-vehicle="${escapeHtml(v.id)}">خروج</button></div>`;
+      <button type="button" data-exit-vehicle="${escapeHtml(v.id)}">خروج</button>
+      ${v.entered?`<div>سرعت ${v.speed.toFixed(1)} — گاز، ترمز و فرمان</div>
+        <button type="button" data-drive="${escapeHtml(v.id)}" data-control="forward">گاز</button>
+        <button type="button" data-drive="${escapeHtml(v.id)}" data-control="left">چپ</button>
+        <button type="button" data-drive="${escapeHtml(v.id)}" data-control="right">راست</button>
+        <button type="button" data-drive="${escapeHtml(v.id)}" data-control="brake">ترمز</button>`:""}</div>`;
     }).join(""):"<div class=\"card\">وسایل نقلیه‌ای خریداری نشده است.</div>"}
-    <h3>حیوانات</h3>${Object.entries(catalog.animals).map(([id,s])=>`
+    <h3>حیوانات باغ</h3>${Object.entries(catalog.animals).map(([id,s])=>`
       <div class="card">${s.nameFa} — قیمت ${s.price} سکه
-      <button type="button" data-adopt-animal="${id}">پذیرش</button></div>`).join("")}
+      <p>${escapeHtml(s.descriptionFa)}</p>
+      <button type="button" data-adopt-animal="${id}" ${s.unlock&&!game.progression.unlocked(s.unlock)?"disabled":""}>${s.unlock&&!game.progression.unlocked(s.unlock)?"با پیشرفت باز می‌شود":"پذیرش محلی"}</button></div>`).join("")}
     ${game.state.animals.map(a=>`<div class="card">${escapeHtml(catalog.animals[a.type]?.nameFa||a.type)} — گرسنگی ${a.hunger}
     <button type="button" data-care-animal="${escapeHtml(a.id)}">غذا دادن</button></div>`).join("")}`;
+  root.insertAdjacentHTML("afterbegin", '<button type="button" id="visit-pets">رفتن به باغ حیوانات</button>');
+  root.querySelector("#visit-pets").onclick=()=>visitLocation("animal-garden");
   root.querySelectorAll("[data-enter-vehicle]").forEach(button=>button.onclick=()=>{
-    setStatus(game.vehicles.enter(button.dataset.enterVehicle)?"داخل وسیله شدی":"ورود ممکن نیست");
+    const entered=game.vehicles.enter(button.dataset.enterVehicle);
+    if(entered) engines.moveTo(game.state.worldPosition);
+    setStatus(entered?"داخل وسیله شدی":"ورود ممکن نیست");
     scheduleSave(); renderLiving(root);
   });
   root.querySelectorAll("[data-exit-vehicle]").forEach(button=>button.onclick=()=>{
@@ -222,12 +395,40 @@ function renderLiving(root) {
   root.querySelectorAll("[data-adopt-animal]").forEach(button=>button.onclick=()=>{
     const r=game.animals.adopt(button.dataset.adoptAnimal);
     setStatus(r.ok?"حیوان پذیرفته شد":r.reason);
-    scheduleSave(); formatCurrency(); renderLiving(root);
+    startAnimalTicker(); scheduleSave(); formatCurrency(); renderLiving(root);
   });
   root.querySelectorAll("[data-care-animal]").forEach(button=>button.onclick=()=>{
     const r=game.animals.care(button.dataset.careAnimal);
     setStatus(r?"مراقبت انجام شد":"غذا یا حیوان در دسترس نیست");
     scheduleSave(); renderLiving(root);
+  });
+  root.querySelectorAll("[data-drive]").forEach(button=>{
+    const id=button.dataset.drive;
+    const control=button.dataset.control;
+    const apply=()=>{
+      const controls={
+        throttle:control==="forward"?1:0,
+        brake:control==="brake"?1:0,
+        steering:control==="left"?-1:control==="right"?1:0,
+      };
+      const vehicle=game.vehicles.drive(id,controls,.08);
+      if(vehicle.ok) {
+        game.state.worldPosition={...vehicle.vehicle.position,y:1.7};
+        engines.moveTo(vehicle.vehicle.position);
+        scheduleSave();
+      } else setStatus(vehicle.reason);
+    };
+    button.onpointerdown=event=>{
+      event.preventDefault();apply();
+      const timer=setInterval(apply,80);
+      vehicleIntervals.set(button,timer);
+    };
+    const stop=()=>{
+      clearInterval(vehicleIntervals.get(button));
+      vehicleIntervals.delete(button);
+      scheduleSave();
+    };
+    button.onpointerup=stop;button.onpointercancel=stop;button.onpointerleave=stop;
   });
 }
 
@@ -319,6 +520,45 @@ const directions={ "move-left":"left","move-forward":"forward","move-back":"back
 function stopMovement() {
   for (const interval of movementIntervals.values()) clearInterval(interval);
   movementIntervals.clear();
+  scheduleSave();
+}
+function stopVehicleMovement() {
+  for (const interval of vehicleIntervals.values()) clearInterval(interval);
+  vehicleIntervals.clear();
+  scheduleSave();
+}
+function tickConstruction() {
+  if (document.hidden) return;
+  const completed = game.construction.advance();
+  if (completed.length || game.state.construction.some(object=>object.status==="building")) {
+    scheduleSave();
+    if (document.getElementById("panel").classList.contains("open")
+      && document.getElementById("panel-content").querySelector("#construction-plot")) {
+      renderConstruction(document.getElementById("panel-content"));
+    }
+  }
+  if (!game.state.construction.some(object=>object.status==="building")) {
+    clearInterval(constructionTimer);
+    constructionTimer = 0;
+  }
+}
+let constructionTimer = 0;
+let animalTimer = 0;
+function startConstructionTicker() {
+  if (!constructionTimer) constructionTimer = setInterval(tickConstruction, 1000);
+}
+function tickAnimals() {
+  if (document.hidden) return;
+  if (!game.state.animals.length) {
+    clearInterval(animalTimer);
+    animalTimer = 0;
+    return;
+  }
+  game.animals.update();
+  scheduleSave();
+}
+function startAnimalTicker() {
+  if (game.state.animals.length && !animalTimer) animalTimer = setInterval(tickAnimals, 10000);
 }
 for (const [id,direction] of Object.entries(directions)) {
   const button=document.getElementById(id);
@@ -329,6 +569,7 @@ for (const [id,direction] of Object.entries(directions)) {
   const stop=()=>{
     clearInterval(movementIntervals.get(id));
     movementIntervals.delete(id);
+    scheduleSave();
   };
   button.addEventListener("pointerup",stop);
   button.addEventListener("pointercancel",stop);
@@ -336,10 +577,40 @@ for (const [id,direction] of Object.entries(directions)) {
 }
 window.addEventListener("blur", stopMovement);
 document.getElementById("interact").onclick=()=>{
-  engines.interact();
-  setStatus("تعامل ثبت شد");
-  scheduleSave();
+  const position=game.state.worldPosition;
+  const nearby=game.city.locations()
+    .map(location=>({location,distance:Math.hypot(position.x-location.x,position.z-location.z)}))
+    .sort((a,b)=>a.distance-b.distance)[0];
+  if(nearby&&nearby.distance<22) visitLocation(nearby.location.id);
+  else setStatus("مکان تعاملی نزدیک نیست؛ از نقشه مقصدی را انتخاب کن");
 };
+
+game.bus.on("worldObjectSelected", object=>{
+  if(object.kind==="plot") {
+    game.selectedPlotId=object.id;
+    openPanel("construction");
+  } else if(object.kind==="landmark") visitLocation(object.id);
+  else if(object.kind==="construction"||object.kind==="vehicle") openPanel("living");
+});
+game.bus.on("constructionStarted",()=>{
+  startConstructionTicker();
+  scheduleSave();
+});
+game.bus.on("constructionPlaced",()=>{
+  game.recordInteraction("construction");
+  scheduleSave();
+  formatCurrency();
+});
+game.bus.on("locationVisited",()=>scheduleSave());
+game.bus.on("achievementUnlocked",achievement=>setStatus(`دستاورد باز شد: ${achievement.titleFa}`));
+game.bus.on("playerLevelUp",progression=>setStatus(`به سطح ${progression.level} رسیدی`));
+game.bus.on("vehicleMoved",vehicle=>{
+  game.state.worldPosition={...vehicle.position,y:1.7};
+});
+game.bus.on("propertyOwned",scheduleSave);
+game.bus.on("vehicleOwned",scheduleSave);
+game.bus.on("animalAdopted",scheduleSave);
+game.bus.on("animalCared",()=>game.recordInteraction("animal-care"));
 
 function connectivityText(online) {
   document.getElementById("connectivity").textContent = `وضعیت اتصال: ${online ? "آنلاین" : "آفلاین — دارایی‌های آماده‌شده قابل استفاده‌اند"}`;
@@ -358,10 +629,17 @@ window.NovaGame = {
   },
   onNativePause() {
     stopMovement();
+    stopVehicleMovement();
+    clearInterval(animalTimer); animalTimer=0;
+    clearInterval(constructionTimer); constructionTimer=0;
     game.save();
     engines.pause();
   },
   onNativeResume() {
+    tickConstruction();
+    tickAnimals();
+    startConstructionTicker();
+    startAnimalTicker();
     engines.resume();
     game.save();
   },
@@ -371,10 +649,17 @@ window.NovaGame = {
 document.addEventListener("visibilitychange",()=>{
   if(document.hidden) {
     stopMovement();
+    stopVehicleMovement();
+    clearInterval(animalTimer); animalTimer=0;
+    clearInterval(constructionTimer); constructionTimer=0;
     game.save();
     engines.pause();
     adaptiveMonitorRunning = false;
   } else {
+    tickConstruction();
+    tickAnimals();
+    startConstructionTicker();
+    startAnimalTicker();
     engines.resume();
     if (!adaptiveMonitorRunning) {
       adaptiveMonitorRunning = true;
@@ -383,19 +668,24 @@ document.addEventListener("visibilitychange",()=>{
     }
   }
 });
-window.addEventListener("pagehide",()=>{ game.save(); engines.destroy(); }, { once: true });
-game.bus.on("economyChanged",formatCurrency);
+window.addEventListener("pagehide",()=>{ clearInterval(constructionTimer); clearInterval(animalTimer); stopVehicleMovement(); game.save(); engines.destroy(); }, { once: true });
+game.bus.on("economyChanged",()=>{
+  formatCurrency();
+  scheduleSave();
+});
 game.bus.on("missionStarted",()=>renderMissions(document.getElementById("panel-content")));
-game.bus.on("missionCompleted",m=>setStatus(`ماموریت «${m.title}» تکمیل شد`));
-game.bus.on("constructionPlaced",()=>scheduleSave());
-game.bus.on("propertyOwned",()=>scheduleSave());
-game.bus.on("vehicleOwned",()=>scheduleSave());
-game.bus.on("animalAdopted",()=>scheduleSave());
-
+game.bus.on("missionCompleted",m=>{
+  setStatus(`ماموریت «${m.title}» تکمیل شد`);
+  scheduleSave();
+});
 formatCurrency();
 syncGraphicsButtons();
 engines.setProfile(game.graphics.profileId);
 game.missions.start("welcome");
+game.recordInteraction("district", 1, { district: "founders" });
+game.construction.advance();
+if(game.state.construction.some(object=>object.status==="building")) startConstructionTicker();
+startAnimalTicker();
 if (globalThis.NovaAndroidBridge?.postMessage) globalThis.NovaAndroidBridge.postMessage("ready");
 
 async function prepareOfflineSupport() {
@@ -418,6 +708,9 @@ async function prepareOfflineSupport() {
 }
 
 prepareOfflineSupport().finally(() => startEngine(activeEngine));
+window.addEventListener("pageshow", event => {
+  if (event.persisted) startEngine(activeEngine);
+});
 
 let adaptiveLastFrame = performance.now();
 function adaptiveFrameMonitor(now) {

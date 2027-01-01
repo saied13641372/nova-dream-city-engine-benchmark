@@ -10,9 +10,10 @@ val stageIndependentGameAssets by tasks.registering(Sync::class) {
     from(repositoryRoot.resolve("game")) { into("game") }
     from(repositoryRoot.resolve("service-worker.js")) { into("") }
     from(repositoryRoot.resolve("shared-assets/scene.json")) { into("shared-assets") }
-    from(repositoryRoot.resolve("shared-assets/models/dream-city.glb")) { into("shared-assets/models") }
-    from(repositoryRoot.resolve("engines/babylon/vendor")) { into("engines/babylon/vendor") }
-    from(repositoryRoot.resolve("engines/playcanvas/vendor")) { into("engines/playcanvas/vendor") }
+    from(repositoryRoot.resolve("engines/babylon/vendor/babylon.js")) { into("engines/babylon/vendor") }
+    from(repositoryRoot.resolve("engines/babylon/vendor/LICENSE")) { into("engines/babylon/vendor") }
+    from(repositoryRoot.resolve("engines/playcanvas/vendor/playcanvas.min.js")) { into("engines/playcanvas/vendor") }
+    from(repositoryRoot.resolve("engines/playcanvas/vendor/LICENSE")) { into("engines/playcanvas/vendor") }
     into(generatedAssets)
 }
 

@@ -20,10 +20,11 @@ or their services.
 | `service-worker.js` | Versioned shell cache and same-origin on-demand engine/model caching |
 | `game/engine-demo.html` | Isolated engine-selection/test route (`?engine=babylon`, `playcanvas`, or `wonderland`) |
 
-The service worker precaches only the application shell. A chosen engine runtime, shared
-`scene.json`, and GLB are fetched when needed and cached under `nova-dream-city-web-v1`.
-Only same-origin requests are eligible. The cache version is changed deliberately when
-the cache contract changes. Local save data is separate from the asset cache.
+The service worker precaches the application shell. A chosen engine runtime and the
+shared `scene.json` are fetched when needed and cached under the current `v2` cache.
+Only same-origin requests are eligible. Local save data is separate from the asset cache.
+The RUN-37 game scene is procedurally generated from `game/core/CityWorld.js` in either
+renderer; the small GLB remains for the original benchmark routes, not the game route.
 
 `performance.memory` is treated as a non-standard limited signal when present. Browser
 temperature is not available and is not claimed. Unsupported metrics remain unavailable.
@@ -44,11 +45,11 @@ Source-only scaffold:
 The Gradle `stageIndependentGameAssets` task is configured to copy only:
 
 - `game/` and `service-worker.js`;
-- `shared-assets/scene.json` and `shared-assets/models/dream-city.glb`;
+- `shared-assets/scene.json`;
 - vendored Babylon.js runtime/loader and PlayCanvas runtime, including their license files.
 
-It excludes benchmark outputs, test fixtures, debug pages and unrelated repository data.
-This task has **not** been executed as part of RUN-36.
+It excludes the unused benchmark GLB, benchmark outputs, test fixtures, debug pages and
+unrelated repository data. This staging task has **not** been executed or Android-built.
 
 `MainActivity` loads the virtual HTTPS origin
 `https://appassets.androidplatform.net/assets/game/index.html`. It disables file/content

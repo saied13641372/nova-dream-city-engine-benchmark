@@ -8,21 +8,21 @@ html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background:
 .icon-btn, button { min-height: 44px; border: 1px solid rgba(255,255,255,.18); border-radius: 10px; background: rgba(22,38,58,.92); color: white; font: inherit; }
 .icon-btn { width: 44px; }
 .status { width: max-content; max-width: calc(100% - 16px); margin: 0 8px; padding: 7px 10px; border-radius: 10px; background: rgba(10,14,22,.72); color: #fff; font-size: 12px; }
-.panel { position: fixed; z-index: 8; right: 8px; bottom: 118px; width: min(390px, calc(100% - 16px)); max-height: calc(100% - 190px); overflow: auto; border-radius: 16px; background: rgba(12,18,28,.94); color: #fff; padding: 12px; transform: translateY(130%); transition: transform .18s ease; }
+.panel { position: fixed; z-index: 8; right: 8px; bottom: 202px; width: min(390px, calc(100% - 16px)); max-height: calc(100% - 270px); overflow: auto; border-radius: 16px; background: rgba(12,18,28,.94); color: #fff; padding: 12px; transform: translateY(130%); transition: transform .18s ease; }
 .panel.open { transform: translateY(0); }
 .panel h2 { margin: 4px 0 12px; font-size: 18px; }
 .panel .close { position: sticky; top: 0; float: left; }
 .panel button { margin: 3px; padding: 7px 9px; }
 .panel select, .panel input { max-width: 100%; min-height: 40px; margin: 8px 0; }
 .panel ul { margin: 8px 0; padding-right: 20px; }
-.action-bar { position: fixed; z-index: 5; right: 8px; bottom: 62px; display: grid; grid-template-columns: repeat(3,48px); grid-template-rows: repeat(2,48px); gap: 4px; }
+.action-bar { position: fixed; z-index: 5; right: 8px; bottom: 102px; display: grid; grid-template-columns: repeat(3,48px); grid-template-rows: repeat(2,48px); gap: 4px; }
 .action-bar button { width: 48px; height: 48px; touch-action: none; user-select: none; }
 .action-bar #move-left { grid-column: 1; grid-row: 2; }
 .action-bar #move-forward { grid-column: 2; grid-row: 1; }
 .action-bar #move-back { grid-column: 2; grid-row: 2; }
 .action-bar #move-right { grid-column: 3; grid-row: 2; }
 .action-bar .primary { grid-column: 3; grid-row: 1; font-size: 11px; background: #b96820; }
-.nav { position: fixed; z-index: 6; left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom)); height: 48px; display: grid; grid-template-columns: repeat(6,1fr); gap: 4px; }
+.nav { position: fixed; z-index: 6; left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom)); height: 88px; display: grid; grid-template-columns: repeat(5,1fr); grid-template-rows: repeat(2,1fr); gap: 4px; }
 .nav button { min-width: 0; padding: 4px 2px; font-size: 11px; }
 .graphics-panel { position: fixed; z-index: 7; left: 8px; top: 68px; display: flex; gap: 4px; align-items: center; padding: 5px; border-radius: 12px; background: rgba(10,14,22,.72); color: #fff; font-size: 11px; }
 .graphics-panel button { min-height: 36px; padding: 4px 7px; }
@@ -35,6 +35,9 @@ html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background:
 .loading-card button { display: block; margin: 14px auto 0; padding: 8px 20px; }
 .error-card { color: #ffc0c0; }
 .card { border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 9px; margin: 7px 0; background: rgba(255,255,255,.04); }
+.plot-chip { display: inline-block; min-width: 48px; margin: 2px; padding: 4px; border-radius: 6px; background: #46785b; text-align: center; font-size: 11px; }
+.plot-chip.occupied { background: #855b4e; }
+.panel progress { width: min(180px, 60%); margin: 6px; }
 .valid { color: #85df9d; } .invalid { color: #ff9e9e; }
 @media (min-width: 900px) {
   .action-bar { right: 16px; bottom: 70px; }

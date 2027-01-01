@@ -1,4 +1,4 @@
-const CACHE_NAME = "nova-dream-city-web-v1";
+const CACHE_NAME = "nova-dream-city-web-v2";
 const SHELL = [
   "game/index.html",
   "game/engine-demo.html",
@@ -6,6 +6,10 @@ const SHELL = [
   "game/game.js",
   "game/core/EventBus.js",
   "game/core/GameState.js",
+  "game/core/CitySystem.js",
+  "game/core/CityWorld.js",
+  "game/core/CharacterSystem.js",
+  "game/core/ProgressionSystem.js",
   "game/core/SaveSystem.js",
   "game/core/Systems.js",
   "game/core/WorldSystems.js",
@@ -17,7 +21,9 @@ const SHELL = [
   "game/engine/EngineAdapter.js",
   "game/engine/EngineRegistry.js",
   "game/engine/BabylonAdapter.js",
+  "game/engine/BabylonCityBuilder.js",
   "game/engine/PlayCanvasAdapter.js",
+  "game/engine/PlayCanvasCityBuilder.js",
   "game/engine/WonderlandAdapter.js",
 ];
 
