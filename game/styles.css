@@ -33,6 +33,15 @@ html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background:
 .loading-card { width: min(440px,100%); text-align: center; border-radius: 18px; background: rgba(255,255,255,.08); padding: 20px; }
 .loading-card progress { display: block; width: 100%; height: 18px; margin: 18px 0 7px; accent-color: #83d99b; }
 .loading-card button { display: block; margin: 14px auto 0; padding: 8px 20px; }
+.game-entry { position: fixed; z-index: 15; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(12,22,34,.58); color: #fff; }
+.game-entry.hidden { display: none; }
+.entry-card { width: min(480px,100%); border: 1px solid rgba(255,255,255,.18); border-radius: 18px; background: rgba(18,31,46,.96); padding: 20px; text-align: center; }
+.entry-card h1 { font-size: 22px; }
+.entry-card label, .entry-card select { display: block; width: 100%; margin: 10px 0; }
+.entry-card select { min-height: 44px; border-radius: 10px; padding: 6px; font: inherit; }
+.entry-card .entry-note { font-size: 13px; line-height: 1.7; }
+.entry-card #enter-game { width: 100%; margin: 12px 0; padding: 8px 14px; background: #287a4f; }
+.entry-card a { display: inline-block; padding: 8px; color: #b9d9ff; }
 .error-card { color: #ffc0c0; }
 .card { border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 9px; margin: 7px 0; background: rgba(255,255,255,.04); }
 .plot-chip { display: inline-block; min-width: 48px; margin: 2px; padding: 4px; border-radius: 6px; background: #46785b; text-align: center; font-size: 11px; }

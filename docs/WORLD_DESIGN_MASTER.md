@@ -1,7 +1,8 @@
 # NOVA DREAM CITY — World Design Master
 
-**Status:** conceptual world and district specification for Part 1. No production map or
-playable city has been implemented.
+**Status:** conceptual world and district specification for Part 1. RUN-37 added a
+procedural 48-plot district prototype, but it is not the production map, and its renderers
+have not been independently verified in a browser or on a device.
 
 ## 1. World promise and art direction
 

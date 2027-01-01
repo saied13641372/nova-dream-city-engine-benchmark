@@ -21,26 +21,23 @@ Private Teacher, or any other repository.
 
 **Current status:** independent web-game prototype, including a procedurally generated
 48-plot Founders District and connected local gameplay systems. It is not a complete
-production game. The benchmark GLB remains a small separate test asset. Babylon.js and
+production game. The benchmark GLB remains a separate test asset. Babylon.js and
 PlayCanvas game renderers have source implementations but were not browser-verified;
 Wonderland remains blocked on a legitimate Editor export. No final engine is selected.
 No APK/AAB, EAS build, deployment, or publishing has been performed or authorized.
 
-## The shared scene (one asset package, all engines)
+## The benchmark scene and game scene
 
-`shared-assets/` contains ONE procedural asset package (all original, CC0):
+The historical Babylon.js and PlayCanvas benchmark pages use the shared test assets in
+`shared-assets/`. The gameplay prototype instead builds its 48-plot district from the
+engine-neutral data in `game/core/CityWorld.js`; it does **not** load the benchmark GLB.
+`scene.json` provides shared camera and lighting values where the adapters can use them.
+The Wonderland import project has no exported runtime, so it does not currently render
+either scene.
 
-- Realistic terrain (140 m, hills, natural surface variation)
-- Grass vegetation + dirt paths, asphalt road with markings
-- Three detailed residential buildings (facades with windows, roofs, doors)
-- One vehicle (body + 4 correctly-oriented wheels, metallic paint PBR)
-- 14 trees + 8 bushes, PBR bark/foliage
-- `scene.json` — single source of truth: sun direction/intensity/color, hemisphere
-  ambient, sky colors, camera positions (orbit + walk), vehicle behaviour, profiles
-
-Every engine loads the **same GLB** (`models/dream-city.glb`, 912,772 bytes,
-26,968 unique triangles, 55 nodes) and the **same scene.json**. Asset sources and
-licenses: `shared-assets/ASSET_LICENSES.md`.
+The GLB (`shared-assets/models/dream-city.glb`, 912,772 bytes, 26,968 unique triangles,
+55 nodes) remains a benchmark test asset, not an equivalent 48-plot city asset. Its
+sources and licenses are documented in `shared-assets/ASSET_LICENSES.md`.
 
 ## Run it
 
@@ -89,6 +86,11 @@ UI and engine-neutral gameplay state:
 
 Run `npm test` for the dependency-free unit checks, or `npm run serve` to serve the
 repository locally. No engine purchase or paid API is used.
+
+RUN-38 Part 1 audit, implementation evidence, test outcomes, and remaining blockers are
+recorded in [`RUN38_PART1_IMPLEMENTATION_REPORT.md`](./docs/RUN38_PART1_IMPLEMENTATION_REPORT.md),
+[`RUN38_PART1_TEST_RESULTS.md`](./docs/RUN38_PART1_TEST_RESULTS.md), and
+[`RUN38_PART1_REMAINING_BLOCKERS.md`](./docs/RUN38_PART1_REMAINING_BLOCKERS.md).
 
 ## Part 3 status
 

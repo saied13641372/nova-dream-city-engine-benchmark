@@ -16,6 +16,7 @@ export class BabylonAdapter extends EngineAdapter {
     await this.loadScript("../../engines/babylon/vendor/babylon.js");
     const B = globalThis.BABYLON;
     if (!B) throw new Error("Babylon.js 9.33.0 runtime is unavailable");
+    this.B = B;
 
     this.onProgress({ stage: "scene", message: "بارگذاری مشخصات صحنه" });
     this.spec = await this.assets.json(SCENE_URL);
@@ -108,7 +109,7 @@ export class BabylonAdapter extends EngineAdapter {
     const scaling = 1 / Math.min(window.devicePixelRatio || 1, quality.pixelRatio);
     this.engine.setHardwareScalingLevel(scaling);
     if (quality.shadows && !this.shadowGenerator) {
-      this.shadowGenerator = new BABYLON.ShadowGenerator(quality.shadowMapSize, this.sun);
+      this.shadowGenerator = new this.B.ShadowGenerator(quality.shadowMapSize, this.sun);
       this.shadowGenerator.usePercentageCloserFiltering = profile === "high";
       this.shadowGenerator.useExponentialShadowMap = profile === "balanced";
       for (const mesh of this.meshes || []) {
@@ -123,7 +124,7 @@ export class BabylonAdapter extends EngineAdapter {
       this.shadowGenerator = null;
     }
     if (quality.postProcessing && !this.pipeline) {
-      this.pipeline = new BABYLON.DefaultRenderingPipeline("nova-quality", true, this.scene, [this.camera]);
+      this.pipeline = new this.B.DefaultRenderingPipeline("nova-quality", true, this.scene, [this.camera]);
       this.pipeline.samples = quality.antialias ? 4 : 1;
       this.pipeline.bloomEnabled = quality.bloom;
       this.pipeline.bloomWeight = .18;

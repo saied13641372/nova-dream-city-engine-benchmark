@@ -9,6 +9,7 @@ const requestedEngine = new URLSearchParams(location.search).get("engine");
 let activeEngine = ["babylon", "playcanvas", "wonderland"].includes(requestedEngine)
   ? requestedEngine
   : (["babylon", "playcanvas", "wonderland"].includes(game.state.settings.engine) ? game.state.settings.engine : "babylon");
+let gameEntered = false;
 let saveTimer = 0;
 let adaptiveMonitorRunning = false;
 const movementIntervals = new Map();
@@ -50,6 +51,11 @@ function updateLoading(progress) {
   }
   if (progress.stage === "ready") {
     screen.classList.add("hidden");
+    if (!gameEntered) {
+      const entry = document.getElementById("game-entry");
+      document.getElementById("entry-engine").value = activeEngine;
+      entry.classList.remove("hidden");
+    }
     retry.hidden = true;
     document.getElementById("retry-babylon").hidden = true;
     document.getElementById("retry-playcanvas").hidden = true;
@@ -495,6 +501,7 @@ document.getElementById("engine-menu").onclick=()=>{
 
 async function startEngine(id) {
   activeEngine=id;
+  document.getElementById("game-entry").classList.add("hidden");
   document.getElementById("loading-screen").classList.remove("hidden");
   document.getElementById("loading-progress").value = 0;
   document.getElementById("loading-detail").textContent = "در حال شروع…";
@@ -516,6 +523,13 @@ async function startEngine(id) {
 document.getElementById("retry-load").onclick=()=>startEngine(activeEngine);
 document.getElementById("retry-babylon").onclick=()=>startEngine("babylon");
 document.getElementById("retry-playcanvas").onclick=()=>startEngine("playcanvas");
+document.getElementById("enter-game").onclick=()=>{
+  const selected = document.getElementById("entry-engine").value;
+  gameEntered = true;
+  document.getElementById("game-entry").classList.add("hidden");
+  if (selected !== activeEngine) startEngine(selected);
+  else scheduleSave();
+};
 const directions={ "move-left":"left","move-forward":"forward","move-back":"back","move-right":"right" };
 function stopMovement() {
   for (const interval of movementIntervals.values()) clearInterval(interval);

@@ -1,3 +1,5 @@
+const loadedRuntimeScripts = new Map();
+
 export class EngineAdapter {
   constructor({ id, canvas, game, assets, onProgress = () => {} }) {
     this.id = id;
@@ -35,17 +37,28 @@ export class EngineAdapter {
 
   async initializeScene() { throw new Error(`${this.id}: initializeScene is not implemented`); }
   async loadAsset(url, options) { return this.assets.response(url, options); }
-  loadScript(src) {
-    return new Promise((resolve, reject) => {
-      const absolute = new URL(src, import.meta.url).href;
-      const existing = [...document.scripts].find(script => script.src === absolute);
-      if (existing) { resolve(); return; }
-      const script = document.createElement("script");
-      script.src = absolute;
-      script.onload = () => resolve();
-      script.onerror = () => reject(new Error(`${this.id}: failed to load runtime ${absolute}`));
-      document.head.appendChild(script);
+  async loadScript(src) {
+    const absolute = new URL(src, document.baseURI).href;
+    if (loadedRuntimeScripts.has(absolute)) return loadedRuntimeScripts.get(absolute);
+    const pending = this.assets.response(absolute).then(async response => {
+      const sourceUrl = URL.createObjectURL(await response.blob());
+      try {
+        await new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = sourceUrl;
+          script.onload = () => resolve();
+          script.onerror = () => reject(new Error(`${this.id}: failed to execute runtime ${absolute}`));
+          document.head.appendChild(script);
+        });
+      } finally {
+        URL.revokeObjectURL(sourceUrl);
+      }
+    }).catch(error => {
+      loadedRuntimeScripts.delete(absolute);
+      throw new Error(`${this.id}: failed to load runtime ${absolute}: ${error.message}`);
     });
+    loadedRuntimeScripts.set(absolute, pending);
+    return pending;
   }
   setCamera(_camera) { throw new Error(`${this.id}: setCamera is not implemented`); }
   interact(_target) { throw new Error(`${this.id}: interact is not implemented`); }

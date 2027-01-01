@@ -4,6 +4,12 @@
 non-binding recommendation. Only the user can approve the engine for Part 2. It does not
 authorize implementation.
 
+> **RUN-38 Part 1 clarification:** the user authorized non-production comparison adapters
+> for all three candidates. Those adapters are not a final engine choice or approval for
+> production, Android packaging, or integration into another project. See the
+> [RUN-38 implementation report](./RUN38_PART1_IMPLEMENTATION_REPORT.md) for verified
+> source status and the Wonderland runtime blocker.
+
 **Evidence cutoff:** 2027-01-01. Existing benchmark measurements are RUN-28/RUN-31,
 Babylon.js 9.33.0 and PlayCanvas 2.24.3. Wonderland Engine 1.6.1 is prepared but has no
 executed result. No engine versions were changed in this audit.

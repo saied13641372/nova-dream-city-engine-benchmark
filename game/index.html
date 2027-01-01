@@ -28,6 +28,21 @@
       <button id="retry-playcanvas" type="button" hidden>تلاش با PlayCanvas</button>
     </div>
   </section>
+  <section id="game-entry" class="game-entry hidden" aria-labelledby="entry-title">
+    <div class="entry-card">
+      <h1 id="entry-title">به نوا دریم سیتی خوش آمدید</h1>
+      <p>محلهٔ آغازین آماده است. برای دیدن شهر، موتور آزمایشی را انتخاب و ورود را بزنید.</p>
+      <label for="entry-engine">موتور آزمایشی</label>
+      <select id="entry-engine">
+        <option value="babylon">Babylon.js 9.33.0</option>
+        <option value="playcanvas">PlayCanvas 2.24.3</option>
+        <option value="wonderland">Wonderland Engine 1.6.1 (خروجی Editor موجود نیست)</option>
+      </select>
+      <p class="entry-note">کنترل: دکمه‌های حرکت، کشیدن صفحه برای چرخش دوربین و «تعامل» برای ورود به ساختمان.</p>
+      <button id="enter-game" class="primary" type="button">ورود به شهر</button>
+      <a href="./engine-demo.html">صفحهٔ آزمایش مستقل موتورها</a>
+    </div>
+  </section>
   <aside id="panel" class="panel" aria-live="polite">
     <button id="close-panel" class="close" type="button">بستن</button>
     <div id="panel-content"></div>

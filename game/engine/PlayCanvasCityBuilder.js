@@ -25,6 +25,7 @@ export class PlayCanvasCityBuilder {
     this.app = app;
     this.P = P;
     this.game = game;
+    this.canvas = app.graphicsDevice.canvas;
     this.materials = new Map();
     this.objects = new Map();
     this.subscriptions = [];

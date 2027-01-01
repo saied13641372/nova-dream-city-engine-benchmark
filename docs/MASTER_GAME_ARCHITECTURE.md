@@ -1,6 +1,7 @@
 # NOVA DREAM CITY — Master Game Architecture
 
-**Status:** Part 1 design baseline only. This is not a completed game or an engine selection.
+**Status:** Part 1 design baseline plus RUN-37/38 prototype notes below. This is not a
+completed game or an engine selection.
 **Repository:** `saied13641372/nova-dream-city-engine-benchmark`
 **Audit baseline:** 2027-01-01, `main` at `8189f582a197326e74254388d3289d1b8ea7dde5`;
 local and `origin/main` matched before this document was created.
@@ -9,13 +10,16 @@ local and `origin/main` matched before this document was created.
 
 NOVA DREAM CITY is planned as an independent, family-friendly 3D city-building and
 exploration game. The checked-in code is currently an engine benchmark and technical
-prototype, **not** the complete game. No engine is selected, no production game modules
-exist, and no APK/AAB or published build is authorized by this plan.
+prototype, **not** the complete game. `game/core/` contains shared gameplay prototype
+modules; `game/engine/` contains separate Babylon.js and PlayCanvas renderer prototypes
+and a Wonderland adapter that reports its missing runtime. These are not production
+systems. No engine is selected, and no APK/AAB or published build is authorized by this
+plan.
 
 This repository is the sole project boundary. Do not copy, merge, connect, or share game
-code/assets/state with Korosh Nova, Nora, Private Teacher, or another repository.
-Part 1 is architecture and design documentation; implementation is gated on the user's
-explicit approval of a named engine.
+code/assets/state with another repository. The original Part 1 baseline described the
+architecture and design; RUN-37/38 prototype work is separately authorized and does not
+approve integration or choose a production engine.
 
 ## 2. Verified baseline and reuse
 
@@ -58,11 +62,14 @@ and RUN-31 comparison conditions/results intact.
 - The current GLB is a small test scene: rolling terrain, one straight road, three simple
   residential buildings, 14 trees, eight bushes, and one vehicle. It is not the city map
   in this plan.
-- No existing 8-by-6 plot map, district specification, city-building system, district
-  streamer, production player controller, quest system, functional shop/economy, home
-  customization, NPC/animal gameplay, progression, or save system was found.
-- No game-level module tree, package manifest, bundler/build pipeline, localization/RTL
-  layer, audio manager, content database, or production test suite is checked in.
+- RUN-37 added an 8-by-6 prototype plot map and partial local city/economy, construction,
+  home, pet, mission, progression and save systems. It is not the production world or a
+  complete implementation of those systems. There is no district streamer, trusted
+  transaction backend, production player controller, full NPC/animal simulation, or
+  complete content progression.
+- A prototype game module tree, package manifest, Persian RTL UI, and Node test suite now
+  exist. There is no bundler/build pipeline, audio manager, production content database,
+  or comprehensive browser/device test suite.
 - RUN-33, RUN-34, and a separate RUN-35 report are absent from the current tree and
   tracked history. The latest RUN-35 delivery is the package/docs in commit `8189f58`.
   `scripts/serve.sh` exists; `scripts/server_static.js` and
@@ -84,9 +91,9 @@ and RUN-31 comparison conditions/results intact.
    do nothing.
 4. **Mobile-first budgets:** use WebGL2 as the required baseline until device tests prove
    otherwise. Treat WebGPU as optional and unmeasured. Avoid GPU-heavy effects as defaults.
-5. **Offline by design:** all first-play assets and engine runtime are local. A service
-   worker/cache may be added later with versioning and storage-quota handling; it is not
-   present today.
+5. **Offline by design:** all first-play assets and engine runtime are local. A versioned
+   service worker/cache now covers the web-game shell and same-origin assets; browser
+   offline/reload behavior and storage-quota recovery still need verification.
 6. **Visible failures:** loading, missing assets, save failures, and graphics fallback
    produce recoverable, user-readable state. Do not convert errors into successful-looking
    defaults.
@@ -232,12 +239,14 @@ direction that can be measured and scaled to the actual device budget.
 
 ## 9. Part 1 decision gate
 
-This architecture deliberately leaves the rendering adapter unimplemented. The next
-implementation phase starts only after the user:
+The original production architecture leaves the final rendering engine unselected.
+RUN-38 Part 1 explicitly authorized non-production comparison adapters for all three
+candidates; that prototype work does not constitute a production engine choice. A
+production implementation phase starts only after the user:
 
 1. reviews the engine comparison in [`ENGINE_FINAL_DECISION.md`](./ENGINE_FINAL_DECISION.md);
 2. names and explicitly approves one engine; and
 3. authorizes Part 2.
 
-Until then, do not create game source modules, production city assets, APK/AAB builds,
-publishing flows, or integrations with other projects.
+Until then, do not treat the candidate adapters as production renderers, build APK/AAB,
+create publishing flows, or integrate with other projects.
