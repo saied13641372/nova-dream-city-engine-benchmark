@@ -89,3 +89,9 @@ The complete exact changed-file list for this delivery is recorded in
 No Android packaging, APK/AAB, EAS, deployment, publishing, paid service or secret was
 used. The Android source shell and phone test remain **NOT TESTED**. See
 `docs/RUN37_REMAINING_BLOCKERS.md` before interpreting this prototype as complete.
+
+## Git delivery
+
+RUN-37 implementation commit `0177fe3dd11f717326b1aa471d07adce2cc78b23` was pushed to
+the independent repository's `main` branch. A fetch verified that `HEAD` and
+`origin/main` both matched this commit before this report's delivery metadata update.

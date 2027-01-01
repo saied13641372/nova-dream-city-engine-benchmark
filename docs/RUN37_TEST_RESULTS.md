@@ -92,3 +92,9 @@ offline behavior, game interaction or Android compatibility.
 
 The RUN-35 benchmark package, its preserved benchmark scenes/results and original
 benchmark GLB were not modified by RUN-37.
+
+## Git delivery
+
+The implementation commit is `0177fe3dd11f717326b1aa471d07adce2cc78b23`; it was pushed
+to `origin/main` and verified by fetching and comparing local `HEAD` with `origin/main`.
+The later report-metadata commit only adds this delivery record.
