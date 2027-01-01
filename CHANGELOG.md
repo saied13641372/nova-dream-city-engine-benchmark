@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.4.0 — 2027-01-01 (RUN-36 Part 1)
+
+### Added
+- Common engine adapter/lifecycle/diagnostics contract with separate Babylon.js,
+  PlayCanvas, and explicitly unbuilt Wonderland candidates.
+- Same-origin asset manager, progress reporting, local versioned service-worker cache,
+  error/retry handling and engine-selection demo route.
+- Source-only independent Android WebView shell using appassets, origin-scoped
+  WebMessageListener, offline asset staging, lifecycle/back/connectivity hooks and recovery.
+- RUN-36 repository audit, architecture, engine integration and four-state status docs.
+- Automated asset-manager and engine-contract tests.
+
+### Notes
+- No Android Gradle build, packaging, deployment, browser render or physical-device test
+  was performed. No engine was selected.
+
 ## 1.3.0 — 2027-01-01 (Part 2A/2B and Part 3)
 
 ### Added

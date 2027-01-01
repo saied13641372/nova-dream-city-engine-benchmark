@@ -68,6 +68,7 @@ test("economy purchases and missions cannot duplicate rewards", () => {
   const purchase = economy.buy("wood", "material");
   assert.equal(purchase.ok, true);
   assert.equal(inventory.quantity("wood"), 15);
+  assert.equal(state.currency, 275);
 });
 
 test("property, vehicle and animal ownership remain connected", () => {
@@ -91,8 +92,11 @@ test("property, vehicle and animal ownership remain connected", () => {
 test("district loading preserves state and rejects unknown districts", async () => {
   const { state, bus } = makeWorld();
   const districts = new DistrictSystem(state, bus);
+  state.worldPosition = { x: 12, y: 1.7, z: 8 };
   assert.equal((await districts.load("founders")).ok, true);
   assert.equal(districts.active(), "founders");
+  assert.deepEqual(state.worldPosition, { x: 12, y: 1.7, z: 8 });
+  assert.equal((await districts.load("garden")).reason, "district-assets-not-available");
   assert.equal((await districts.load("missing")).ok, false);
 });
 

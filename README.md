@@ -19,9 +19,10 @@ The preserved RUN-28/RUN-30/RUN-31 benchmark compares three web 3D engines on
 Nothing in this project is to be merged, copied, or connected to Korosh Nova, Nora,
 Private Teacher, or any other repository.
 
-**Current status:** design/engine-approval stage. No complete city-building game exists;
-the current GLB is a small benchmark scene. No APK/AAB, EAS build, deployment, or
-publishing has been performed or authorized.
+**Current status:** independent web-game foundation and engine integration prototype.
+No final production engine is selected, no complete city-building game exists, and the
+current GLB is a small benchmark scene. No APK/AAB, EAS build, deployment, or publishing
+has been performed or authorized.
 
 ## The shared scene (one asset package, all engines)
 
@@ -80,6 +81,8 @@ UI and engine-neutral gameplay state:
   districts, missions, rewards, event and save/load systems.
 - `game/engine/` — Babylon.js and PlayCanvas runtime adapters plus an honest
   Wonderland adapter that reports an unavailable editor-built runtime.
+- `game/engine-demo.html` — direct candidate test routes.
+- `android-shell/` — independent WebView source scaffold; no Android build has been run.
 - `tests/` — Node.js automated checks for save data and gameplay transitions.
 
 Run `npm test` for the dependency-free unit checks, or `npm run serve` to serve the
@@ -91,6 +94,12 @@ Three graphics profiles and a bounded adaptive frame manager are implemented in
 `game/core/GraphicsSystem.js`. District and release metrics are documented honestly in
 `docs/PART3_ACCEPTANCE_REPORT_FA.md`; run `npm run metrics` for local file-size measurements.
 Real browser, WebGL, device FPS, memory, battery and thermal measurements remain untested.
+
+RUN-36 documents the actual scope and gaps in
+[`RUN36_MASTER_SPEC_AUDIT.md`](./docs/RUN36_MASTER_SPEC_AUDIT.md),
+[`RUN36_WEB_ANDROID_ARCHITECTURE.md`](./docs/RUN36_WEB_ANDROID_ARCHITECTURE.md),
+[`RUN36_ENGINE_INTEGRATION.md`](./docs/RUN36_ENGINE_INTEGRATION.md), and
+[`RUN36_IMPLEMENTATION_STATUS.md`](./docs/RUN36_IMPLEMENTATION_STATUS.md).
 
 ## Key documents
 

@@ -13,6 +13,7 @@ html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background:
 .panel h2 { margin: 4px 0 12px; font-size: 18px; }
 .panel .close { position: sticky; top: 0; float: left; }
 .panel button { margin: 3px; padding: 7px 9px; }
+.panel select, .panel input { max-width: 100%; min-height: 40px; margin: 8px 0; }
 .panel ul { margin: 8px 0; padding-right: 20px; }
 .action-bar { position: fixed; z-index: 5; right: 8px; bottom: 62px; display: grid; grid-template-columns: repeat(3,48px); grid-template-rows: repeat(2,48px); gap: 4px; }
 .action-bar button { width: 48px; height: 48px; touch-action: none; user-select: none; }
@@ -26,6 +27,13 @@ html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background:
 .graphics-panel { position: fixed; z-index: 7; left: 8px; top: 68px; display: flex; gap: 4px; align-items: center; padding: 5px; border-radius: 12px; background: rgba(10,14,22,.72); color: #fff; font-size: 11px; }
 .graphics-panel button { min-height: 36px; padding: 4px 7px; }
 .graphics-panel button.active { background: #b96820; }
+.connectivity { width: max-content; margin: 4px 8px; padding: 5px 8px; border-radius: 8px; background: rgba(10,14,22,.68); color: #fff; font-size: 11px; }
+.loading-screen { position: fixed; z-index: 20; inset: 0; display: grid; place-items: center; padding: 20px; background: #162638; color: #fff; }
+.loading-screen.hidden { display: none; }
+.loading-card { width: min(440px,100%); text-align: center; border-radius: 18px; background: rgba(255,255,255,.08); padding: 20px; }
+.loading-card progress { display: block; width: 100%; height: 18px; margin: 18px 0 7px; accent-color: #83d99b; }
+.loading-card button { display: block; margin: 14px auto 0; padding: 8px 20px; }
+.error-card { color: #ffc0c0; }
 .card { border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 9px; margin: 7px 0; background: rgba(255,255,255,.04); }
 .valid { color: #85df9d; } .invalid { color: #ff9e9e; }
 @media (min-width: 900px) {

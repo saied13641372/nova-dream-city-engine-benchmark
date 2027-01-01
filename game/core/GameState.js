@@ -4,10 +4,13 @@ import { InventorySystem, EconomySystem, ConstructionSystem } from "./Systems.js
 import { PropertySystem, VehicleSystem, AnimalSystem, DistrictSystem } from "./WorldSystems.js";
 import { MissionSystem } from "./MissionSystem.js";
 import { GraphicsSystem, AdaptiveGraphicsManager } from "./GraphicsSystem.js";
+import { ErrorRecovery } from "./ErrorRecovery.js";
 
 export class GameState {
-  constructor({ storage = globalThis.localStorage } = {}) {
+  constructor(options = {}) {
     this.bus = new EventBus();
+    this.errors = new ErrorRecovery(this.bus);
+    const storage = options.storage;
     this.saveSystem = new SaveSystem(storage);
     this.state = this.saveSystem.load();
     this.inventory = new InventorySystem(this.state, this.bus);

@@ -48,6 +48,8 @@ export class GraphicsSystem {
     this.profileId = state.settings?.profile || "low";
     if (!GRAPHICS_PROFILES[this.profileId]) this.profileId = "low";
     this.reasons = [];
+    this.capabilities = this.detectCapabilities();
+    this.profileCeiling = this.#profileCeiling(this.capabilities);
   }
 
   profile() { return GRAPHICS_PROFILES[this.profileId]; }
@@ -66,9 +68,23 @@ export class GraphicsSystem {
     };
   }
 
+  #profileCeiling(capabilities) {
+    if (capabilities.lowMemoryHint
+      || (capabilities.hardwareConcurrency !== null && capabilities.hardwareConcurrency <= 4)) return "low";
+    if (!capabilities.webgl2) return "balanced";
+    if (capabilities.deviceMemoryGb >= 6 && capabilities.hardwareConcurrency >= 8) return "high";
+    return "balanced";
+  }
+
+  setRuntimeCapabilities(capabilities) {
+    this.capabilities = { ...this.capabilities, ...capabilities };
+    this.profileCeiling = this.#profileCeiling(this.capabilities);
+    return this.profileCeiling;
+  }
+
   recommendForCapabilities(capabilities = this.detectCapabilities()) {
-    if (capabilities.lowMemoryHint || capabilities.hardwareConcurrency <= 4) return "low";
-    if (capabilities.deviceMemoryGb >= 6 || capabilities.hardwareConcurrency >= 8) return "high";
+    if (capabilities.lowMemoryHint || (capabilities.hardwareConcurrency !== null && capabilities.hardwareConcurrency <= 4)) return "low";
+    if (capabilities.webgl2 && capabilities.deviceMemoryGb >= 6 && capabilities.hardwareConcurrency >= 8) return "high";
     return "balanced";
   }
 
@@ -129,7 +145,7 @@ export class AdaptiveGraphicsManager {
       this.goodCount += 1; this.badCount = 0;
       if (this.goodCount >= this.goodWindows) {
         this.goodCount = 0;
-        const next = order[Math.min(order.length - 1, order.indexOf(current) + 1)];
+        const next = order[Math.min(order.indexOf(this.graphics.profileCeiling), order.indexOf(current) + 1)];
         if (next !== current) {
           this.graphics.setProfile(next, `recovered-window: fps=${fps.toFixed(1)}, p95=${p95.toFixed(1)}ms`);
           this.samples = [];

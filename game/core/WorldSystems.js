@@ -123,8 +123,9 @@ export class DistrictSystem {
   async load(id) {
     const manifest = this.manifest(id);
     if (!manifest) return { ok: false, reason: "district-not-found" };
+    if (manifest.streaming !== "active" || !manifest.assets)
+      return { ok: false, reason: "district-assets-not-available" };
     this.state.activeDistrictId = id;
-    this.state.worldPosition = { x: 0, y: 1.7, z: 0 };
     this.bus.emit("districtChanged", manifest);
     return { ok: true, manifest };
   }

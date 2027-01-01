@@ -1,10 +1,10 @@
 export const catalog = {
   materials: {
-    wood: { nameFa: "چوب", category: "construction", stack: 99, icon: "🪵" },
-    stone: { nameFa: "سنگ", category: "construction", stack: 99, icon: "🪨" },
-    brick: { nameFa: "آجر", category: "construction", stack: 99, icon: "🧱" },
-    glass: { nameFa: "شیشه", category: "construction", stack: 99, icon: "◫" },
-    food: { nameFa: "غذا", category: "consumable", stack: 99, icon: "🍎" },
+    wood: { nameFa: "چوب", category: "construction", stack: 99, price: 25, icon: "🪵" },
+    stone: { nameFa: "سنگ", category: "construction", stack: 99, price: 20, icon: "🪨" },
+    brick: { nameFa: "آجر", category: "construction", stack: 99, price: 18, icon: "🧱" },
+    glass: { nameFa: "شیشه", category: "construction", stack: 99, price: 30, icon: "◫" },
+    food: { nameFa: "غذا", category: "consumable", stack: 99, price: 12, icon: "🍎" },
   },
   buildings: {
     cottage: { nameFa: "خانه کوچک", size: "small", quality: 1, cost: { wood: 8, stone: 4 }, price: 180 },

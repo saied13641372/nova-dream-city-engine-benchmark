@@ -1,13 +1,48 @@
 {
-  "generatedAt": "2027-01-01T05:14:50.704Z",
-  "status": "AUTOMATED_LOCAL_MEASUREMENTS_ONLY",
-  "initialGameFilesBytes": 18533,
+  "generatedAt": "2027-01-01T05:40:00.373Z",
+  "status": "LOCAL_RAW_FILE_SIZES; NOT_BROWSER_TRANSFER_OR_DEVICE_BENCHMARK",
+  "sourceFileCount": 19,
+  "webSourceBytes": 85074,
+  "sharedSceneAndGlbBytes": 918486,
+  "candidateRuntimeBytes": {
+    "babylon": {
+      "engines/babylon/vendor/babylon.js": 8828829,
+      "engines/babylon/vendor/babylonjs.loaders.min.js": 880233
+    },
+    "playcanvas": {
+      "engines/playcanvas/vendor/playcanvas.min.js": 2898446
+    }
+  },
+  "estimatedFirstPlayRawBytes": {
+    "babylon": 10712622,
+    "playcanvas": 3902006
+  },
   "files": {
-    "game/index.html": 2240,
-    "game/styles.css": 3054,
-    "game/game.js": 13239,
+    "game/core/AssetManager.js": 4061,
+    "game/core/ErrorRecovery.js": 745,
+    "game/core/EventBus.js": 364,
+    "game/core/GameState.js": 1698,
+    "game/core/GraphicsSystem.js": 5502,
+    "game/core/MissionSystem.js": 2607,
+    "game/core/SaveSystem.js": 5528,
+    "game/core/Systems.js": 5589,
+    "game/core/WorldSystems.js": 6432,
+    "game/core/catalog.js": 1538,
+    "game/engine/BabylonAdapter.js": 5853,
+    "game/engine/EngineAdapter.js": 3880,
+    "game/engine/EngineRegistry.js": 1652,
+    "game/engine/PlayCanvasAdapter.js": 7849,
+    "game/engine/WonderlandAdapter.js": 672,
+    "game/engine-demo.html": 872,
+    "game/game.js": 21075,
+    "game/index.html": 3008,
+    "game/styles.css": 3837,
+    "service-worker.js": 2312,
+    "shared-assets/scene.json": 5714,
     "shared-assets/models/dream-city.glb": 912772,
-    "shared-assets/scene.json": 5714
+    "engines/babylon/vendor/babylon.js": 8828829,
+    "engines/babylon/vendor/babylonjs.loaders.min.js": 880233,
+    "engines/playcanvas/vendor/playcanvas.min.js": 2898446
   },
   "startupTimeMs": null,
   "fps": null,

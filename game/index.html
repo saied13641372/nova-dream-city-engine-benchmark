@@ -15,7 +15,19 @@
       <span id="currency">۰ سکه</span>
     </div>
     <div id="engine-status" class="status">در حال آماده‌سازی…</div>
+    <div id="connectivity" class="connectivity">وضعیت اتصال: بررسی…</div>
   </div>
+  <section id="loading-screen" class="loading-screen">
+    <div class="loading-card">
+      <h1>نوا دریم سیتی</h1>
+      <p id="loading-message">در حال آماده‌سازی بازی…</p>
+      <progress id="loading-progress" max="100" value="0"></progress>
+      <span id="loading-detail">۰٪</span>
+      <button id="retry-load" type="button" hidden>تلاش دوباره</button>
+      <button id="retry-babylon" type="button" hidden>تلاش با Babylon.js</button>
+      <button id="retry-playcanvas" type="button" hidden>تلاش با PlayCanvas</button>
+    </div>
+  </section>
   <aside id="panel" class="panel" aria-live="polite">
     <button id="close-panel" class="close" type="button">بستن</button>
     <div id="panel-content"></div>
@@ -40,6 +52,7 @@
     <button type="button" data-panel="inventory">کوله‌پشتی</button>
     <button type="button" data-panel="missions">ماموریت‌ها</button>
     <button type="button" data-panel="living">وسایل و حیوانات</button>
+    <button type="button" data-panel="settings">تنظیمات</button>
   </nav>
   <script type="module" src="./game.js"></script>
 </body>

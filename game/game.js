@@ -4,20 +4,66 @@ import { catalog } from "./core/catalog.js";
 
 const game = new GameState();
 const canvas = document.getElementById("game-canvas");
-const engines = new EngineRegistry(canvas, game);
-let activeEngine = "babylon";
+const engines = new EngineRegistry(canvas, game, updateLoading);
+const requestedEngine = new URLSearchParams(location.search).get("engine");
+let activeEngine = ["babylon", "playcanvas", "wonderland"].includes(requestedEngine)
+  ? requestedEngine
+  : (["babylon", "playcanvas", "wonderland"].includes(game.state.settings.engine) ? game.state.settings.engine : "babylon");
 let saveTimer = 0;
+let adaptiveMonitorRunning = false;
+const movementIntervals = new Map();
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;",
+  })[character]);
+}
 
 function scheduleSave() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     const result = game.save();
     setStatus(result.ok ? "ذخیرهٔ خودکار انجام شد" : `ذخیره نشد: ${result.reason}`);
+    globalThis.NovaAndroidBridge?.postMessage(result.ok ? "saved" : "save-error");
   }, 250);
 }
 
 function setStatus(text) {
   document.getElementById("engine-status").textContent = text;
+}
+
+function updateLoading(progress) {
+  const screen = document.getElementById("loading-screen");
+  const message = document.getElementById("loading-message");
+  const bar = document.getElementById("loading-progress");
+  const detail = document.getElementById("loading-detail");
+  const retry = document.getElementById("retry-load");
+  if (progress.stage === "error") {
+    message.textContent = `بارگذاری ناموفق بود: ${progress.message}`;
+    message.classList.add("error-card");
+    detail.textContent = "اتصال یا دارایی‌ها را بررسی و دوباره تلاش کنید.";
+    retry.hidden = false;
+    document.getElementById("retry-babylon").hidden = false;
+    document.getElementById("retry-playcanvas").hidden = false;
+    return;
+  }
+  if (progress.stage === "ready") {
+    screen.classList.add("hidden");
+    retry.hidden = true;
+    document.getElementById("retry-babylon").hidden = true;
+    document.getElementById("retry-playcanvas").hidden = true;
+    return;
+  }
+  screen.classList.remove("hidden");
+  message.classList.remove("error-card");
+  message.textContent = progress.message || "در حال آماده‌سازی…";
+  if (Number.isFinite(progress.total) && progress.total > 0) {
+    const percent = Math.min(100, Math.round(progress.loaded / progress.total * 100));
+    bar.value = percent;
+    detail.textContent = `${percent.toLocaleString("fa-IR")}٪`;
+  } else if (progress.stage === "assets") {
+    detail.textContent = "در حال بررسی یا دریافت دارایی…";
+  }
 }
 
 function formatCurrency() {
@@ -34,6 +80,7 @@ function openPanel(name) {
   if (name === "inventory") renderInventory(content);
   if (name === "missions") renderMissions(content);
   if (name === "living") renderLiving(content);
+  if (name === "settings") renderSettings(content);
 }
 
 function renderConstruction(root) {
@@ -45,9 +92,9 @@ function renderConstruction(root) {
     </div>`).join("")}
     <h3>سازه‌های ساخته‌شده</h3>
     ${game.state.construction.length ? game.state.construction.map(p=>`
-      <div class="card">${catalog.buildings[p.kind]?.nameFa || p.kind} — سطح ${p.level}
-      <button type="button" data-upgrade="${p.id}">ارتقا</button>
-      <button type="button" data-remove="${p.id}">برداشتن</button></div>`).join("") : "<div class=\"card\">هنوز سازه‌ای ساخته نشده است.</div>"}`;
+      <div class="card">${escapeHtml(catalog.buildings[p.kind]?.nameFa || p.kind)} — سطح ${p.level}
+      <button type="button" data-upgrade="${escapeHtml(p.id)}">ارتقا</button>
+      <button type="button" data-remove="${escapeHtml(p.id)}">برداشتن</button></div>`).join("") : "<div class=\"card\">هنوز سازه‌ای ساخته نشده است.</div>"}`;
   root.querySelectorAll("[data-place]").forEach(button => button.onclick = () => {
     const kind = button.dataset.place;
     const position = { x: 8 + game.state.construction.length * 6, y: 0, z: 6 };
@@ -75,9 +122,9 @@ function renderHousing(root) {
     <div class="card"><strong>${s.nameFa}</strong><div>${s.price} سکه — ${s.size}</div>
     <button type="button" data-buy-property="${id}">خرید ملک</button></div>`).join("")}
     <h3>ملک‌های من</h3>${game.state.properties.length ? game.state.properties.map(p=>`
-      <div class="card">${catalog.buildings[p.type]?.nameFa}
-      <button type="button" data-enter="${p.id}">ورود</button>
-      <button type="button" data-leave="${p.id}">خروج</button></div>`).join("") : "<div class=\"card\">هنوز ملکی در مالکیت شما نیست.</div>"}`;
+      <div class="card">${escapeHtml(catalog.buildings[p.type]?.nameFa || p.type)}
+      <button type="button" data-enter="${escapeHtml(p.id)}">ورود</button>
+      <button type="button" data-leave="${escapeHtml(p.id)}">خروج</button></div>`).join("") : "<div class=\"card\">هنوز ملکی در مالکیت شما نیست.</div>"}`;
   root.querySelectorAll("[data-buy-property]").forEach(button => button.onclick=()=>{
     const result=game.properties.buy(button.dataset.buyProperty);
     setStatus(result.ok?"ملک خریداری شد":result.reason);
@@ -136,7 +183,7 @@ function renderShop(root) {
 function renderInventory(root) {
   root.innerHTML=`<h2>کوله‌پشتی و مواد</h2>${Object.entries(game.state.inventory).map(([id,v])=>{
     const s=catalog.materials[id]; return s?`<div class="card">${s.icon} ${s.nameFa} — ${v.quantity}</div>`:"";
-  }).join("")}${Object.entries(game.state.furniture).map(([id,n])=>n?`<div class="card">${catalog.furniture[id]?.nameFa||id} — ${n}</div>`:"").join("")}`;
+  }).join("")}${Object.entries(game.state.furniture).map(([id,n])=>n?`<div class="card">${escapeHtml(catalog.furniture[id]?.nameFa||id)} — ${n}</div>`:"").join("")}`;
 }
 
 function renderMissions(root) {
@@ -155,15 +202,15 @@ function renderLiving(root) {
   root.innerHTML = `<h2>وسایل نقلیه و حیوانات</h2>
     <h3>وسایل نقلیه من</h3>${game.state.vehicles.length ? game.state.vehicles.map(v=>{
       const spec=catalog.vehicles[v.type];
-      return `<div class="card">${spec?.nameFa||v.type} — ${v.entered?"داخل خودرو":"پارک‌شده"}
-      <button type="button" data-enter-vehicle="${v.id}">ورود</button>
-      <button type="button" data-exit-vehicle="${v.id}">خروج</button></div>`;
+      return `<div class="card">${escapeHtml(spec?.nameFa||v.type)} — ${v.entered?"داخل خودرو":"پارک‌شده"}
+      <button type="button" data-enter-vehicle="${escapeHtml(v.id)}">ورود</button>
+      <button type="button" data-exit-vehicle="${escapeHtml(v.id)}">خروج</button></div>`;
     }).join(""):"<div class=\"card\">وسایل نقلیه‌ای خریداری نشده است.</div>"}
     <h3>حیوانات</h3>${Object.entries(catalog.animals).map(([id,s])=>`
       <div class="card">${s.nameFa} — قیمت ${s.price} سکه
       <button type="button" data-adopt-animal="${id}">پذیرش</button></div>`).join("")}
-    ${game.state.animals.map(a=>`<div class="card">${catalog.animals[a.type]?.nameFa||a.type} — گرسنگی ${a.hunger}
-    <button type="button" data-care-animal="${a.id}">غذا دادن</button></div>`).join("")}`;
+    ${game.state.animals.map(a=>`<div class="card">${escapeHtml(catalog.animals[a.type]?.nameFa||a.type)} — گرسنگی ${a.hunger}
+    <button type="button" data-care-animal="${escapeHtml(a.id)}">غذا دادن</button></div>`).join("")}`;
   root.querySelectorAll("[data-enter-vehicle]").forEach(button=>button.onclick=()=>{
     setStatus(game.vehicles.enter(button.dataset.enterVehicle)?"داخل وسیله شدی":"ورود ممکن نیست");
     scheduleSave(); renderLiving(root);
@@ -184,6 +231,49 @@ function renderLiving(root) {
   });
 }
 
+function renderSettings(root) {
+  const diagnostics = engines.diagnostics();
+  root.innerHTML = `<h2>تنظیمات بازی</h2>
+    <div class="card">موتور نمایش:
+      <select id="engine-select" aria-label="موتور نمایش">
+        <option value="babylon">Babylon.js 9.33.0</option>
+        <option value="playcanvas">PlayCanvas 2.24.3</option>
+        <option value="wonderland">Wonderland Engine 1.6.1</option>
+      </select>
+      <button id="start-selected-engine" type="button">راه‌اندازی موتور</button>
+    </div>
+    <div class="card">حساسیت کنترل: <input id="sensitivity" type="range" min="0.5" max="2" step="0.1" value="${escapeHtml(game.state.settings.sensitivity)}">
+    <span id="sensitivity-value">${escapeHtml(game.state.settings.sensitivity)}</span></div>
+    <div class="card">وضعیت: ${diagnostics ? `${diagnostics.engine} — ${diagnostics.state} — ${diagnostics.averageFps ? diagnostics.averageFps.toFixed(1)+" FPS" : "در انتظار نمونهٔ فریم"}` : "موتوری فعال نیست"}
+      <button id="show-diagnostics" type="button">جزئیات تشخیصی</button>
+    </div>
+    <div class="card">دادهٔ ذخیره‌شده فقط روی همین دستگاه نگهداری می‌شود.
+      <button id="clear-cache" type="button">پاک‌کردن حافظهٔ دارایی‌ها</button>
+    </div>`;
+  const engineSelect = root.querySelector("#engine-select");
+  engineSelect.value = activeEngine;
+  root.querySelector("#start-selected-engine").onclick = () => startEngine(engineSelect.value);
+  const sensitivity = root.querySelector("#sensitivity");
+  sensitivity.oninput = () => {
+    game.state.settings.sensitivity = Number(sensitivity.value);
+    root.querySelector("#sensitivity-value").textContent = sensitivity.value;
+    scheduleSave();
+  };
+  root.querySelector("#show-diagnostics").onclick = () => {
+    const snapshot = engines.diagnostics();
+    setStatus(snapshot ? JSON.stringify(snapshot) : "هنوز موتور فعالی وجود ندارد");
+  };
+  root.querySelector("#clear-cache").onclick = async () => {
+    try {
+      const deleted = await engines.assets.clearVersionedCache();
+      setStatus(deleted ? "حافظهٔ نسخه‌دار پاک شد" : "حافظهٔ Cache API در دسترس نیست");
+    } catch (error) {
+      game.errors.report(error, { stage: "clear-cache" });
+      setStatus(`پاک‌کردن حافظه ناموفق بود: ${error.message}`);
+    }
+  };
+}
+
 document.getElementById("close-panel").onclick=()=>document.getElementById("panel").classList.remove("open");
 document.querySelectorAll("[data-panel]").forEach(button=>button.onclick=()=>openPanel(button.dataset.panel));
 document.querySelectorAll("[data-profile]").forEach(button=>button.onclick=()=>{
@@ -199,46 +289,101 @@ function syncGraphicsButtons() {
   document.querySelectorAll("[data-profile]").forEach(button=>button.classList.toggle("active",button.dataset.profile===game.graphics.profileId));
 }
 document.getElementById("engine-menu").onclick=()=>{
-  const choice=prompt("موتور را انتخاب کنید:\n1 = Babylon.js\n2 = PlayCanvas\n3 = Wonderland", activeEngine==="babylon"?"1":activeEngine==="playcanvas"?"2":"3");
-  const id=choice==="2"?"playcanvas":choice==="3"?"wonderland":"babylon";
-  startEngine(id);
+  openPanel("settings");
 };
 
 async function startEngine(id) {
   activeEngine=id;
+  document.getElementById("loading-screen").classList.remove("hidden");
+  document.getElementById("loading-progress").value = 0;
+  document.getElementById("loading-detail").textContent = "در حال شروع…";
+  document.getElementById("retry-load").hidden = true;
   setStatus(`در حال شروع ${id}…`);
   try {
     await engines.start(id);
     setStatus(`${id} آماده است`);
+    game.state.settings.engine = id;
   } catch (error) {
     console.error(error);
+    game.errors.report(error, { stage: `start:${id}` });
+    updateLoading({ stage: "error", message: error.message });
     setStatus(error.message);
   }
   scheduleSave();
 }
 
-document.querySelectorAll(".action-bar button[data-move]").forEach(()=>{});
+document.getElementById("retry-load").onclick=()=>startEngine(activeEngine);
+document.getElementById("retry-babylon").onclick=()=>startEngine("babylon");
+document.getElementById("retry-playcanvas").onclick=()=>startEngine("playcanvas");
 const directions={ "move-left":"left","move-forward":"forward","move-back":"back","move-right":"right" };
+function stopMovement() {
+  for (const interval of movementIntervals.values()) clearInterval(interval);
+  movementIntervals.clear();
+}
 for (const [id,direction] of Object.entries(directions)) {
   const button=document.getElementById(id);
-  let hold=null;
   button.addEventListener("pointerdown",e=>{
     e.preventDefault(); engines.move(direction);
-    hold=setInterval(()=>engines.move(direction),80);
+    movementIntervals.set(id, setInterval(()=>engines.move(direction),80));
   });
-  const stop=()=>{clearInterval(hold);hold=null};
+  const stop=()=>{
+    clearInterval(movementIntervals.get(id));
+    movementIntervals.delete(id);
+  };
   button.addEventListener("pointerup",stop);
   button.addEventListener("pointercancel",stop);
   button.addEventListener("pointerleave",stop);
 }
+window.addEventListener("blur", stopMovement);
 document.getElementById("interact").onclick=()=>{
   engines.interact();
   setStatus("تعامل ثبت شد");
   scheduleSave();
 };
 
-window.addEventListener("beforeunload",()=>game.save());
-document.addEventListener("visibilitychange",()=>{ if(document.hidden) scheduleSave(); });
+function connectivityText(online) {
+  document.getElementById("connectivity").textContent = `وضعیت اتصال: ${online ? "آنلاین" : "آفلاین — دارایی‌های آماده‌شده قابل استفاده‌اند"}`;
+}
+window.addEventListener("online",()=>connectivityText(true));
+window.addEventListener("offline",()=>connectivityText(false));
+connectivityText(navigator.onLine);
+window.NovaGame = {
+  handleNativeBack() {
+    const panel = document.getElementById("panel");
+    if (panel.classList.contains("open")) {
+      panel.classList.remove("open");
+      return true;
+    }
+    return false;
+  },
+  onNativePause() {
+    stopMovement();
+    game.save();
+    engines.pause();
+  },
+  onNativeResume() {
+    engines.resume();
+    game.save();
+  },
+  onNativeNetworkChanged(online) { connectivityText(Boolean(online)); },
+  onNativeSave() { return game.save().ok; },
+};
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden) {
+    stopMovement();
+    game.save();
+    engines.pause();
+    adaptiveMonitorRunning = false;
+  } else {
+    engines.resume();
+    if (!adaptiveMonitorRunning) {
+      adaptiveMonitorRunning = true;
+      adaptiveLastFrame = performance.now();
+      requestAnimationFrame(adaptiveFrameMonitor);
+    }
+  }
+});
+window.addEventListener("pagehide",()=>{ game.save(); engines.destroy(); }, { once: true });
 game.bus.on("economyChanged",formatCurrency);
 game.bus.on("missionStarted",()=>renderMissions(document.getElementById("panel-content")));
 game.bus.on("missionCompleted",m=>setStatus(`ماموریت «${m.title}» تکمیل شد`));
@@ -251,16 +396,48 @@ formatCurrency();
 syncGraphicsButtons();
 engines.setProfile(game.graphics.profileId);
 game.missions.start("welcome");
-startEngine(activeEngine);
+if (globalThis.NovaAndroidBridge?.postMessage) globalThis.NovaAndroidBridge.postMessage("ready");
+
+async function prepareOfflineSupport() {
+  if (!("serviceWorker" in navigator)) return false;
+  try {
+    await navigator.serviceWorker.register("../service-worker.js");
+    const timeout = new Promise(resolve => setTimeout(resolve, 1500));
+    await Promise.race([
+      new Promise(resolve => {
+        if (navigator.serviceWorker.controller) return resolve();
+        navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true });
+      }),
+      timeout,
+    ]);
+    return true;
+  } catch (error) {
+    game.errors.report(error, { stage: "service-worker-registration" });
+    return false;
+  }
+}
+
+prepareOfflineSupport().finally(() => startEngine(activeEngine));
 
 let adaptiveLastFrame = performance.now();
 function adaptiveFrameMonitor(now) {
+  if (document.hidden) {
+    adaptiveMonitorRunning = false;
+    return;
+  }
   const frameMs = Math.min(250, now - adaptiveLastFrame);
   adaptiveLastFrame = now;
   if (frameMs > 0) {
+    const previousProfile = game.graphics.profileId;
     const result = game.adaptiveGraphics.sample(frameMs);
-    if (result && result.profileId !== game.graphics.profileId) syncGraphicsButtons();
+    if (result && result.profileId !== previousProfile) {
+      engines.setProfile(result.profileId);
+      syncGraphicsButtons();
+      setStatus(`تنظیم گرافیک خودکار شد: ${game.graphics.profile().labelFa}`);
+      scheduleSave();
+    }
   }
-  requestAnimationFrame(adaptiveFrameMonitor);
+  if (adaptiveMonitorRunning) requestAnimationFrame(adaptiveFrameMonitor);
 }
+adaptiveMonitorRunning = true;
 requestAnimationFrame(adaptiveFrameMonitor);

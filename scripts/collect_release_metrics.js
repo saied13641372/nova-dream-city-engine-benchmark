@@ -2,23 +2,38 @@ import fs from "node:fs";
 import path from "node:path";
 
 const root = process.cwd();
-const files = [
-  "game/index.html",
-  "game/styles.css",
-  "game/game.js",
-  "shared-assets/models/dream-city.glb",
-  "shared-assets/scene.json",
-];
-
-function size(file) {
-  return fs.existsSync(path.join(root, file)) ? fs.statSync(path.join(root, file)).size : null;
+const stat = file => fs.statSync(path.join(root, file)).size;
+function filesUnder(directory) {
+  return fs.readdirSync(path.join(root, directory), { withFileTypes: true }).flatMap(entry => {
+    const relative = path.posix.join(directory, entry.name);
+    return entry.isDirectory() ? filesUnder(relative) : [relative];
+  });
 }
 
+const webFiles = filesUnder("game").filter(file => /\.(html|css|js)$/.test(file));
+const applicationBytes = webFiles.reduce((sum, file) => sum + stat(file), 0) + stat("service-worker.js");
+const shared = ["shared-assets/scene.json", "shared-assets/models/dream-city.glb"];
+const selectedEngineFiles = {
+  babylon: ["engines/babylon/vendor/babylon.js", "engines/babylon/vendor/babylonjs.loaders.min.js"],
+  playcanvas: ["engines/playcanvas/vendor/playcanvas.min.js"],
+};
+const engineBytes = Object.fromEntries(Object.entries(selectedEngineFiles).map(([engine, files]) => [
+  engine,
+  Object.fromEntries(files.map(file => [file, stat(file)])),
+]));
+const sharedBytes = shared.reduce((sum, file) => sum + stat(file), 0);
 const report = {
   generatedAt: new Date().toISOString(),
-  status: "AUTOMATED_LOCAL_MEASUREMENTS_ONLY",
-  initialGameFilesBytes: files.slice(0, 3).reduce((sum, file) => sum + (size(file) || 0), 0),
-  files: Object.fromEntries(files.map(file => [file, size(file)])),
+  status: "LOCAL_RAW_FILE_SIZES; NOT_BROWSER_TRANSFER_OR_DEVICE_BENCHMARK",
+  sourceFileCount: webFiles.length,
+  webSourceBytes: applicationBytes,
+  sharedSceneAndGlbBytes: sharedBytes,
+  candidateRuntimeBytes: engineBytes,
+  estimatedFirstPlayRawBytes: Object.fromEntries(Object.entries(engineBytes).map(([engine, files]) => [
+    engine,
+    applicationBytes + sharedBytes + Object.values(files).reduce((sum, bytes) => sum + bytes, 0),
+  ])),
+  files: Object.fromEntries([...webFiles, "service-worker.js", ...shared, ...Object.values(selectedEngineFiles).flat()].map(file => [file, stat(file)])),
   startupTimeMs: null,
   fps: null,
   frameTime: null,
