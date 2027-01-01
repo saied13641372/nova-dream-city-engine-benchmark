@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <title>نوا دریم سیتی — بازی مستقل</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <canvas id="game-canvas" aria-label="Canvas بازی نوا دریم سیتی"></canvas>
+  <div id="hud" class="hud">
+    <div class="topbar">
+      <button id="engine-menu" class="icon-btn" type="button" aria-label="انتخاب موتور">⚙</button>
+      <strong>نوا دریم سیتی</strong>
+      <span id="currency">۰ سکه</span>
+    </div>
+    <div id="engine-status" class="status">در حال آماده‌سازی…</div>
+  </div>
+  <aside id="panel" class="panel" aria-live="polite">
+    <button id="close-panel" class="close" type="button">بستن</button>
+    <div id="panel-content"></div>
+  </aside>
+  <div id="action-bar" class="action-bar">
+    <button id="move-left" type="button">◀</button>
+    <button id="move-forward" type="button">▲</button>
+    <button id="move-back" type="button">▼</button>
+    <button id="move-right" type="button">▶</button>
+    <button id="interact" class="primary" type="button">تعامل</button>
+  </div>
+  <nav class="nav" aria-label="سیستم‌های بازی">
+    <button type="button" data-panel="construction">ساخت‌وساز</button>
+    <button type="button" data-panel="housing">خانه‌ها</button>
+    <button type="button" data-panel="shop">فروشگاه</button>
+    <button type="button" data-panel="inventory">کوله‌پشتی</button>
+    <button type="button" data-panel="missions">ماموریت‌ها</button>
+    <button type="button" data-panel="living">وسایل و حیوانات</button>
+  </nav>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>

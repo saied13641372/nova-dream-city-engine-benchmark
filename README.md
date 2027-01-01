@@ -70,6 +70,21 @@ python3 scripts/build_assets.py          # (optional) regenerate the shared asse
 - Screenshots from running scenes: `benchmark/screenshots/`.
 - Environment disclosure and honesty rules: `docs/PHASE5_BENCHMARK_RESULTS.md`.
 
+## Independent gameplay shell
+
+The dependency-free gameplay implementation is available at
+`http://127.0.0.1:8931/game/index.html`. It uses a shared Persian, RTL, mobile-first
+UI and engine-neutral gameplay state:
+
+- `game/core/` — inventory, economy, construction, housing, vehicles, animals,
+  districts, missions, rewards, event and save/load systems.
+- `game/engine/` — Babylon.js and PlayCanvas runtime adapters plus an honest
+  Wonderland adapter that reports an unavailable editor-built runtime.
+- `tests/` — Node.js automated checks for save data and gameplay transitions.
+
+Run `npm test` for the dependency-free unit checks, or `npm run serve` to serve the
+repository locally. No engine purchase or paid API is used.
+
 ## Key documents
 
 | Document | Content |
@@ -98,6 +113,7 @@ python3 scripts/build_assets.py          # (optional) regenerate the shared asse
 | `docs/WORLD_DESIGN_MASTER.md` | **Part 1** — 8×6 Founders District map, required destinations, and district expansion plan |
 | `docs/ENGINE_FINAL_DECISION.md` | **Part 1** — evidence dossier and separate non-binding engine recommendations; no engine selected |
 | `docs/PART1_IMPLEMENTATION_PLAN.md` | **Part 1** — gated Part 2 roadmap, risks, and approval requirements |
+| `docs/PART2A2B_IMPLEMENTATION_STATUS_FA.md` | **Part 2A/2B** — exact implemented, partial, missing and blocked systems |
 
 ## Honesty rules honoured in this benchmark
 
