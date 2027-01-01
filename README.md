@@ -1,7 +1,12 @@
-# NOVA DREAM CITY — Independent Realistic 3D Engine Benchmark (RUN-28 / RUN-30 / RUN-31)
+# NOVA DREAM CITY — Independent Standalone City-Building and Exploration Game
 
-A professional, fully isolated technical benchmark comparing three web 3D engines on
-**exactly the same realistic scene**:
+NOVA DREAM CITY is planned as an independent, family-friendly 3D city-building and
+exploration game. This repository currently contains the benchmark and technical prototype
+foundation—not a complete game. The engine is **not selected**; production implementation
+is gated on the user's explicit approval.
+
+The preserved RUN-28/RUN-30/RUN-31 benchmark compares three web 3D engines on
+**the same shared test scene**:
 
 | Engine | Version | Status in this benchmark |
 |---|---|---|
@@ -11,6 +16,12 @@ A professional, fully isolated technical benchmark comparing three web 3D engine
 
 **This repository is fully independent.** The existing repositories
 `saied13641372/nova-dream-city` and `saied13641372/Korosnova-1` were not touched.
+Nothing in this project is to be merged, copied, or connected to Korosh Nova, Nora,
+Private Teacher, or any other repository.
+
+**Current status:** design/engine-approval stage. No complete city-building game exists;
+the current GLB is a small benchmark scene. No APK/AAB, EAS build, deployment, or
+publishing has been performed or authorized.
 
 ## The shared scene (one asset package, all engines)
 
@@ -83,6 +94,10 @@ python3 scripts/build_assets.py          # (optional) regenerate the shared asse
 | `docs/REDMI_A1_GUIDE_FA.md` | **RUN-35** — phone-only Persian setup, Termux commands, local URLs, and troubleshooting |
 | `docs/REDMI_A1_RESULTS_TEMPLATE_FA.md` | **RUN-35** — Persian phone-fillable device results template |
 | `RUN31_REPORT_2026-12-31.md` | **RUN-31** — delivery report + four-state checklist |
+| `docs/MASTER_GAME_ARCHITECTURE.md` | **Part 1** — proposed modular game architecture and verified baseline gaps |
+| `docs/WORLD_DESIGN_MASTER.md` | **Part 1** — 8×6 Founders District map, required destinations, and district expansion plan |
+| `docs/ENGINE_FINAL_DECISION.md` | **Part 1** — evidence dossier and separate non-binding engine recommendations; no engine selected |
+| `docs/PART1_IMPLEMENTATION_PLAN.md` | **Part 1** — gated Part 2 roadmap, risks, and approval requirements |
 
 ## Honesty rules honoured in this benchmark
 
